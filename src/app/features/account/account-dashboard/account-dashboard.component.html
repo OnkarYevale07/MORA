@@ -1,0 +1,45 @@
+<div class="space-y-6">
+  <!-- KPI Cards -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="rounded-lg border border-zinc-200 bg-white p-5">
+      <p class="text-xs font-medium text-zinc-500">Total Orders</p>
+      <p class="mt-1 text-2xl font-bold text-zinc-900 tabular-nums">{{ orders().length }}</p>
+      <a routerLink="/account/orders" class="mt-2 inline-block text-xs font-medium text-teal-700 hover:underline">View orders →</a>
+    </div>
+    <div class="rounded-lg border border-zinc-200 bg-white p-5">
+      <p class="text-xs font-medium text-zinc-500">Saved Addresses</p>
+      <p class="mt-1 text-2xl font-bold text-zinc-900 tabular-nums">{{ auth.addresses().length }}</p>
+      <a routerLink="/account/addresses" class="mt-2 inline-block text-xs font-medium text-teal-700 hover:underline">Manage addresses →</a>
+    </div>
+    <div class="rounded-lg border border-zinc-200 bg-white p-5">
+      <p class="text-xs font-medium text-zinc-500">Wishlist Items</p>
+      <p class="mt-1 text-2xl font-bold text-zinc-900 tabular-nums">{{ wishlist.count() }}</p>
+      <a routerLink="/wishlist" class="mt-2 inline-block text-xs font-medium text-teal-700 hover:underline">Open wishlist →</a>
+    </div>
+  </div>
+
+  <!-- Recent Orders -->
+  <div class="rounded-xl border border-zinc-200 bg-white p-6">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-semibold text-zinc-900">Recent Orders</h2>
+      <a routerLink="/account/orders" class="text-xs font-medium text-teal-700 hover:underline">See all</a>
+    </div>
+
+    <div class="mt-4 divide-y divide-zinc-100">
+      @for (order of orders().slice(0, 3); track order.id) {
+        <div class="flex flex-col justify-between gap-3 py-3.5 sm:flex-row sm:items-center">
+          <div>
+            <a [routerLink]="['/account/orders', order.orderNumber]" class="text-sm font-semibold text-zinc-900 hover:text-teal-700 tabular-nums">
+              {{ order.orderNumber }}
+            </a>
+            <p class="text-xs text-zinc-500">{{ order.createdAt | date:'mediumDate' }} · {{ order.items.length }} item(s)</p>
+          </div>
+          <div class="flex items-center gap-4">
+            <app-status-badge [status]="order.status" />
+            <span class="text-sm font-semibold text-zinc-900 tabular-nums">{{ order.total | inr }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</div>

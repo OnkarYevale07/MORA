@@ -1,0 +1,150 @@
+@if (cart.drawerOpen()) {
+  <div class="fixed inset-0 z-[80] flex justify-end">
+    <!-- Backdrop -->
+    <div
+      class="fixed inset-0 bg-zinc-900/40 backdrop-blur-[1px]"
+      (click)="cart.closeDrawer()"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Drawer panel -->
+    <aside
+      class="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-xl"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping bag"
+    >
+      <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
+        <div class="flex items-center gap-2">
+          <lucide-icon [img]="ShoppingBag" class="h-5 w-5 text-zinc-900" />
+          <h2 class="text-base font-semibold text-zinc-900">
+            Shopping Bag
+            <span class="ml-1 text-sm font-normal text-zinc-500 tabular-nums">({{ cart.summary().itemCount }})</span>
+          </h2>
+        </div>
+        <button
+          type="button"
+          (click)="cart.closeDrawer()"
+          class="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+          aria-label="Close shopping bag"
+        >
+          <lucide-icon [img]="X" class="h-5 w-5" />
+        </button>
+      </div>
+
+      <!-- Free shipping progress -->
+      @if (cart.items().length > 0) {
+        <div class="border-b border-zinc-200 bg-zinc-50 px-5 py-2.5 text-xs text-zinc-600">
+          @if (cart.summary().amountToFreeShipping > 0) {
+            Add <span class="font-semibold text-zinc-900 tabular-nums">{{ cart.summary().amountToFreeShipping | inr }}</span> more for free express shipping.
+          } @else {
+            <span class="font-medium text-emerald-700">You qualify for free express shipping.</span>
+          }
+        </div>
+      }
+
+      <!-- Items list -->
+      <div class="flex-1 overflow-y-auto px-5 py-4">
+        @if (cart.items().length === 0) {
+          <div class="flex h-full flex-col items-center justify-center text-center py-12">
+            <div class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-400">
+              <lucide-icon [img]="ShoppingBag" class="h-6 w-6" />
+            </div>
+            <p class="text-sm font-semibold text-zinc-900">Your bag is empty</p>
+            <p class="mt-1 text-xs text-zinc-500">Explore our collection to add everyday essentials.</p>
+            <a
+              routerLink="/products"
+              (click)="cart.closeDrawer()"
+              class="mt-5 rounded-md bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800"
+            >
+              Browse Products
+            </a>
+          </div>
+        } @else {
+          <ul class="divide-y divide-zinc-200">
+            @for (item of cart.items(); track item.id) {
+              <li class="flex gap-3.5 py-4">
+                <img
+                  [src]="item.imageUrl"
+                  [alt]="item.name"
+                  class="h-20 w-20 shrink-0 rounded-md border border-zinc-200 object-cover bg-zinc-100"
+                />
+                <div class="flex min-w-0 flex-1 flex-col">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <p class="text-xs text-zinc-500">{{ item.brandName }}</p>
+                      <p class="text-sm font-medium text-zinc-900 line-clamp-1">{{ item.name }}</p>
+                      <p class="text-xs text-zinc-500">{{ item.variantLabel }}</p>
+                    </div>
+                    <button
+                      type="button"
+                      (click)="cart.removeItem(item.id)"
+                      class="rounded p-1 text-zinc-400 hover:bg-zinc-100 hover:text-red-600"
+                      aria-label="Remove item"
+                    >
+                      <lucide-icon [img]="Trash2" class="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <div class="mt-auto flex items-center justify-between pt-2">
+                    <div class="inline-flex items-center rounded-md border border-zinc-200">
+                      <button
+                        type="button"
+                        (click)="cart.updateQuantity(item.id, item.quantity - 1)"
+                        class="px-2 py-1 text-zinc-600 hover:bg-zinc-50"
+                        aria-label="Decrease quantity"
+                      >
+                        <lucide-icon [img]="Minus" class="h-3 w-3" />
+                      </button>
+                      <span class="px-2.5 text-xs font-medium text-zinc-900 tabular-nums">{{ item.quantity }}</span>
+                      <button
+                        type="button"
+                        [disabled]="item.quantity >= item.maxStock"
+                        (click)="cart.updateQuantity(item.id, item.quantity + 1)"
+                        class="px-2 py-1 text-zinc-600 hover:bg-zinc-50 disabled:opacity-40"
+                        aria-label="Increase quantity"
+                      >
+                        <lucide-icon [img]="Plus" class="h-3 w-3" />
+                      </button>
+                    </div>
+
+                    <span class="text-sm font-semibold text-zinc-900 tabular-nums">
+                      {{ item.unitPrice * item.quantity | inr }}
+                    </span>
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <!-- Footer -->
+      @if (cart.items().length > 0) {
+        <div class="border-t border-zinc-200 bg-white px-5 py-4 space-y-3">
+          <div class="flex items-center justify-between text-sm">
+            <span class="text-zinc-600">Subtotal (incl. GST)</span>
+            <span class="font-semibold text-zinc-900 tabular-nums">{{ cart.summary().subtotal | inr }}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <a
+              routerLink="/cart"
+              (click)="cart.closeDrawer()"
+              class="flex items-center justify-center rounded-md border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
+            >
+              View Bag
+            </a>
+            <button
+              type="button"
+              (click)="goToCheckout()"
+              class="flex items-center justify-center gap-1.5 rounded-md bg-teal-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-800 transition-colors"
+            >
+              Checkout
+              <lucide-icon [img]="ArrowRight" class="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      }
+    </aside>
+  </div>
+}

@@ -1,0 +1,26 @@
+<div class="space-y-4">
+  <h2 class="text-base font-semibold text-zinc-900">My Reviews & Ratings</h2>
+
+  @if (myReviews().length === 0) {
+    <app-empty-state
+      title="No reviews written yet"
+      description="Reviews you submit on product pages will appear here."
+      actionLabel="Browse Products"
+      actionRoute="/products"
+    />
+  } @else {
+    @for (rev of myReviews(); track rev.id) {
+      <div class="rounded-xl border border-zinc-200 bg-white p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm font-semibold text-zinc-900">{{ rev.productName }}</p>
+          <span class="text-xs text-zinc-400">{{ rev.createdAt | date:'mediumDate' }}</span>
+        </div>
+        <div class="mt-1.5 flex items-center gap-2">
+          <app-star-rating [rating]="rev.rating" />
+          <span class="text-xs font-medium text-zinc-800">{{ rev.title }}</span>
+        </div>
+        <p class="mt-2 text-xs leading-relaxed text-zinc-600">{{ rev.comment }}</p>
+      </div>
+    }
+  }
+</div>

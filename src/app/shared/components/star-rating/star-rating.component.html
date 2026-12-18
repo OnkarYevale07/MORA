@@ -1,0 +1,40 @@
+<div class="inline-flex items-center gap-1.5" [attr.aria-label]="rating() + ' out of 5 stars'">
+  <div class="flex items-center gap-0.5">
+    @for (star of stars; track star) {
+      @let fillPct = starFillPercent(star);
+      <svg
+        viewBox="0 0 24 24"
+        [class]="size() === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4'"
+        class="shrink-0"
+        aria-hidden="true"
+      >
+        <!-- Empty star outline -->
+        <polygon
+          points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+          fill="none"
+          stroke="#d4d4d8"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+        <!-- Filled amber star (clipped to exact rating percentage) -->
+        @if (fillPct > 0) {
+          <svg [attr.width]="fillPct + '%'" height="100%" viewBox="0 0 24 24" preserveAspectRatio="none">
+            <polygon
+              points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+              fill="#f59e0b"
+              stroke="#f59e0b"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+          </svg>
+        }
+      </svg>
+    }
+  </div>
+  @if (showValue()) {
+    <span class="text-xs font-medium text-zinc-700 tabular-nums">{{ rating().toFixed(1) }}</span>
+  }
+  @if (reviewCount() !== undefined) {
+    <span class="text-xs text-zinc-500 tabular-nums">({{ reviewCount() }})</span>
+  }
+</div>

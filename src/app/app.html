@@ -1,0 +1,31 @@
+<router-outlet />
+<app-toast-container />
+
+<!-- Mandatory First-Time Landing Video Intro Splash over Blurred Home Page -->
+@if (showLandingIntro()) {
+  <div
+    class="fixed inset-0 z-[150] flex items-center justify-center bg-white/65 backdrop-blur-md transition-all duration-500"
+    [class.opacity-0]="fadingOut()"
+    [class.pointer-events-none]="fadingOut()"
+    role="dialog"
+    aria-label="MORA welcome animation"
+  >
+    <video
+      #introVideo
+      src="/assets/mora-logo-intro.mp4"
+      poster="/assets/mora-logo.jpg"
+      [muted]="true"
+      autoplay
+      playsinline
+      preload="auto"
+      (ended)="dismissIntro()"
+      (error)="dismissIntro()"
+      style="-webkit-mask-image: radial-gradient(closest-side, #000 50%, rgba(0, 0, 0, 0.55) 75%, transparent 98%); mask-image: radial-gradient(closest-side, #000 50%, rgba(0, 0, 0, 0.55) 75%, transparent 98%);"
+      class="w-[560px] max-w-[92vw] aspect-video object-contain"
+    ></video>
+  </div>
+}
+
+@if (loadingService.isLoading()) {
+  <app-brand-loader [overlay]="true" label="Loading..." />
+}

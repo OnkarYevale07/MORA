@@ -1,0 +1,77 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Stock Adjustments & Audit Log</h1>
+    <p class="mt-1 text-xs text-zinc-500">Record restocks, damaged inventory write-offs, or cycle-count corrections.</p>
+  </div>
+
+  <!-- Adjustment Form -->
+  <form (ngSubmit)="submitAdjustment()" class="rounded-xl border border-zinc-200 bg-white p-6 grid grid-cols-1 gap-4 sm:grid-cols-5">
+    <div class="sm:col-span-2">
+      <label class="block text-xs font-medium text-zinc-700">SKU / Variant</label>
+      <select [(ngModel)]="selectedSkuKey" name="skuKey" class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm">
+        @for (opt of skuOptions(); track opt.key) {
+          <option [value]="opt.key">{{ opt.label }} ({{ opt.stock }})</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-zinc-700">Change (+/-)</label>
+      <input [(ngModel)]="changeQty" name="changeQty" type="number" class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-zinc-700">Reason</label>
+      <select [(ngModel)]="reason" name="reason" class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm">
+        <option value="restock">Restock</option>
+        <option value="audit">Cycle Count Audit</option>
+        <option value="damage">Damaged</option>
+        <option value="return">Customer Return</option>
+      </select>
+    </div>
+    <div class="flex items-end">
+      <button type="submit" class="w-full rounded-md bg-teal-700 py-2 text-sm font-medium text-white hover:bg-teal-800">
+        Apply
+      </button>
+    </div>
+    <div class="sm:col-span-5">
+      <label class="block text-xs font-medium text-zinc-700">Audit Notes (Optional)</label>
+      <input [(ngModel)]="notes" name="notes" placeholder="e.g. PO # or inspection ref" class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+    </div>
+  </form>
+
+  <!-- Audit Log -->
+  <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-zinc-200 bg-zinc-50 text-xs uppercase text-zinc-500">
+          <tr>
+            <th class="px-5 py-3 font-medium">Timestamp</th>
+            <th class="px-5 py-3 font-medium">SKU</th>
+            <th class="px-5 py-3 font-medium">Product</th>
+            <th class="px-5 py-3 font-medium">Change</th>
+            <th class="px-5 py-3 font-medium">New Stock</th>
+            <th class="px-5 py-3 font-medium">Reason</th>
+            <th class="px-5 py-3 font-medium">Notes</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-100">
+          @for (adj of catalog.adjustments(); track adj.id) {
+            <tr class="hover:bg-zinc-50">
+              <td class="px-5 py-3 text-xs text-zinc-500">{{ adj.createdAt | date:'short' }}</td>
+              <td class="px-5 py-3 text-xs font-medium tabular-nums">{{ adj.sku }}</td>
+              <td class="px-5 py-3">
+                <p class="font-medium text-zinc-900">{{ adj.productName }}</p>
+                <p class="text-xs text-zinc-500">{{ adj.variantLabel }}</p>
+              </td>
+              <td class="px-5 py-3 font-semibold tabular-nums" [class.text-emerald-700]="adj.change > 0" [class.text-red-700]="adj.change < 0">
+                {{ adj.change > 0 ? '+' + adj.change : adj.change }}
+              </td>
+              <td class="px-5 py-3 font-medium tabular-nums">{{ adj.newStock }}</td>
+              <td class="px-5 py-3 capitalize text-xs">{{ adj.reason }}</td>
+              <td class="px-5 py-3 text-xs text-zinc-500">{{ adj.notes }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

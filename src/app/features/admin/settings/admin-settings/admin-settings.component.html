@@ -1,0 +1,36 @@
+<div class="mx-auto max-w-3xl space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Admin Settings</h1>
+    <p class="mt-1 text-xs text-zinc-500">Storefront identity, currency, and operational defaults.</p>
+  </div>
+
+  <form (ngSubmit)="save()" class="rounded-xl border border-zinc-200 bg-white p-6 space-y-4">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div>
+        <label class="block text-xs font-medium text-zinc-700">Store Name</label>
+        <input [(ngModel)]="storeName" name="storeName" class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-zinc-700">Support Email</label>
+        <input [(ngModel)]="supportEmail" name="supportEmail" class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-zinc-700">Default Currency</label>
+        <input value="INR (₹)" readonly class="mt-1 w-full rounded-md border border-zinc-200 bg-zinc-50 px-3 py-2 text-sm text-zinc-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-zinc-700">Default Return Window (Days)</label>
+        <input [(ngModel)]="returnDays" name="returnDays" type="number" class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+      </div>
+    </div>
+
+    <label class="flex cursor-pointer items-center gap-2.5 text-xs text-zinc-700 pt-2">
+      <app-toggle-switch [(ngModel)]="guestCheckout" name="guestCheckout" size="sm" ariaLabel="Allow guest checkout without forced registration" />
+      Allow guest checkout without forced registration
+    </label>
+
+    <button type="submit" class="rounded-md bg-teal-700 px-5 py-2 text-sm font-medium text-white hover:bg-teal-800">
+      Save Settings
+    </button>
+  </form>
+</div>

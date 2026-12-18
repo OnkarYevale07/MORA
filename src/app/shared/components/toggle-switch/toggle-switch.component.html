@@ -1,0 +1,28 @@
+<button
+  type="button"
+  role="switch"
+  [attr.aria-checked]="isChecked()"
+  [attr.aria-label]="ariaLabel()"
+  [disabled]="disabled() || isDisabled()"
+  (click)="toggle()"
+  class="relative inline-flex shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+  [class.h-5]="size() === 'sm'"
+  [class.w-9]="size() === 'sm'"
+  [class.h-6]="size() === 'md'"
+  [class.w-11]="size() === 'md'"
+  [class.bg-teal-700]="isChecked()"
+  [class.bg-zinc-200]="!isChecked()"
+  [class.dark:bg-zinc-700]="!isChecked()"
+>
+  <span
+    aria-hidden="true"
+    class="pointer-events-none inline-block transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out"
+    [class.h-4]="size() === 'sm'"
+    [class.w-4]="size() === 'sm'"
+    [class.h-5]="size() === 'md'"
+    [class.w-5]="size() === 'md'"
+    [class.translate-x-4]="size() === 'sm' && isChecked()"
+    [class.translate-x-5]="size() === 'md' && isChecked()"
+    [class.translate-x-0]="!isChecked()"
+  ></span>
+</button>

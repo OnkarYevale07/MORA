@@ -1,0 +1,25 @@
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <div class="border-b border-zinc-200 pb-5">
+    <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Saved Wishlist</h1>
+    <p class="mt-1 text-sm text-zinc-500 tabular-nums">
+      {{ wishlist.count() }} saved {{ wishlist.count() === 1 ? 'item' : 'items' }}
+    </p>
+  </div>
+
+  <div class="mt-6">
+    @if (wishlist.products().length === 0) {
+      <app-empty-state
+        title="Your wishlist is empty"
+        description="Save products you love by clicking the heart icon while browsing."
+        actionLabel="Explore Catalog"
+        actionRoute="/products"
+      />
+    } @else {
+      <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        @for (product of wishlist.products(); track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+    }
+  </div>
+</div>

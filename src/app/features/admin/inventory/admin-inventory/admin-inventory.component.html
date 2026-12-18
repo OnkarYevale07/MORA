@@ -1,0 +1,93 @@
+<div class="space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Inventory Management</h1>
+      <p class="mt-1 text-xs text-zinc-500">Monitor stock levels by SKU and perform quick restock adjustments.</p>
+    </div>
+    <a
+      routerLink="/admin/inventory/adjustments"
+      class="rounded-md bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800"
+    >
+      Stock Adjustment Log →
+    </a>
+  </div>
+
+  <div class="flex flex-wrap gap-3 rounded-lg border border-zinc-200 bg-white p-4">
+    <input
+      type="search"
+      [(ngModel)]="search"
+      placeholder="Filter by SKU or product..."
+      class="flex-1 min-w-[200px] rounded-md border border-zinc-300 px-3 py-1.5 text-sm"
+    />
+    <label class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-zinc-700">
+      <app-toggle-switch [(ngModel)]="lowStockOnly" size="sm" ariaLabel="Low stock / Out of stock only" />
+      Low stock / Out of stock only
+    </label>
+  </div>
+
+  <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-zinc-200 bg-zinc-50 text-xs uppercase text-zinc-500">
+          <tr>
+            <th class="px-5 py-3 font-medium">SKU</th>
+            <th class="px-5 py-3 font-medium">Product & Variant</th>
+            <th class="px-5 py-3 font-medium">Threshold</th>
+            <th class="px-5 py-3 font-medium">Available</th>
+            <th class="px-5 py-3 text-right font-medium">Quick Adjust</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-100">
+          @for (item of filtered(); track item.variantId) {
+            <tr class="hover:bg-zinc-50">
+              <td class="px-5 py-3 text-xs font-medium tabular-nums">{{ item.sku }}</td>
+              <td class="px-5 py-3">
+                <p class="font-medium text-zinc-900">{{ item.productName }}</p>
+                <p class="text-xs text-zinc-500">{{ item.variantName }}</p>
+              </td>
+              <td class="px-5 py-3 text-xs text-zinc-500 tabular-nums">{{ item.threshold }}</td>
+              <td class="px-5 py-3">
+                <span
+                  class="rounded px-2 py-0.5 text-xs font-semibold tabular-nums"
+                  [class.bg-red-100]="item.stock === 0"
+                  [class.text-red-800]="item.stock === 0"
+                  [class.bg-amber-100]="item.stock > 0 && item.stock <= item.threshold"
+                  [class.text-amber-800]="item.stock > 0 && item.stock <= item.threshold"
+                  [class.bg-emerald-50]="item.stock > item.threshold"
+                  [class.text-emerald-800]="item.stock > item.threshold"
+                >
+                  {{ item.stock }}
+                </span>
+              </td>
+              <td class="px-5 py-3 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    (click)="adjust(item.productId, item.variantId, -1)"
+                    class="rounded border border-zinc-200 px-2 py-1 text-xs hover:bg-zinc-100"
+                  >
+                    -1
+                  </button>
+                  <button
+                    type="button"
+                    (click)="adjust(item.productId, item.variantId, 5)"
+                    class="rounded border border-zinc-200 px-2 py-1 text-xs hover:bg-zinc-100"
+                  >
+                    +5
+                  </button>
+                  <button
+                    type="button"
+                    (click)="adjust(item.productId, item.variantId, 10)"
+                    class="rounded border border-teal-200 bg-teal-50 px-2 py-1 text-xs font-medium text-teal-800 hover:bg-teal-100"
+                  >
+                    +10
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

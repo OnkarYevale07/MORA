@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>MORA — Modern Everyday Essentials</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Discover thoughtfully crafted electronics, fashion, home & kitchen, beauty, and lifestyle essentials at MORA."
+    />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      .mora-boot-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #faf9f6;
+        font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        z-index: 9999;
+      }
+      .mora-boot-spinner-wrap {
+        position: relative;
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mora-boot-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 9999px;
+        border: 2.5px solid #e4e4e7;
+        border-top-color: #0f766e;
+        animation: moraBootSpin 0.85s cubic-bezier(0.5, 0.15, 0.5, 0.85) infinite;
+      }
+      .mora-boot-badge {
+        width: 56px;
+        height: 56px;
+        border-radius: 9999px;
+        overflow: hidden;
+        background: #faf9f6;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mora-boot-badge img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scale(1.45);
+      }
+      .mora-boot-wordmark {
+        margin-top: 14px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        color: #18181b;
+      }
+      .mora-boot-sub {
+        margin-top: 4px;
+        font-size: 11px;
+        color: #71717a;
+      }
+      @keyframes moraBootSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-[#FAF9F6] text-zinc-900 antialiased selection:bg-teal-700/15 selection:text-teal-900">
+    <app-root>
+      <div class="mora-boot-splash" role="status" aria-label="Loading MORA">
+        <div class="mora-boot-spinner-wrap">
+          <div class="mora-boot-ring"></div>
+          <div class="mora-boot-badge">
+            <img src="/assets/mora-logo.jpg" alt="MORA" />
+          </div>
+        </div>
+        <div class="mora-boot-wordmark">MORA</div>
+        <div class="mora-boot-sub">Preparing your storefront...</div>
+      </div>
+    </app-root>
+  </body>
+</html>

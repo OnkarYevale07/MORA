@@ -1,0 +1,69 @@
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-2xl">
+    <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Search Catalog</h1>
+    <form (ngSubmit)="submit()" class="mt-4 flex gap-2">
+      <div class="relative flex-1">
+        <lucide-icon
+          [img]="Search"
+          class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
+        />
+        <input
+          type="search"
+          [(ngModel)]="queryInput"
+          name="q"
+          placeholder="Search by name, brand, category, or SKU..."
+          class="w-full rounded-md border border-zinc-300 bg-white py-2.5 pl-10 pr-4 text-sm text-zinc-900 focus:border-teal-700 focus:outline-none"
+        />
+      </div>
+      <button
+        type="submit"
+        class="rounded-md bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-zinc-800"
+      >
+        Search
+      </button>
+    </form>
+
+    @if (catalog.recentSearches().length > 0) {
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <span class="text-zinc-500">Recent:</span>
+        @for (term of catalog.recentSearches(); track term) {
+          <button
+            type="button"
+            (click)="applyTerm(term)"
+            class="rounded-full border border-zinc-200 bg-white px-2.5 py-1 text-zinc-700 hover:bg-zinc-50"
+          >
+            {{ term }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="mt-8">
+    @if (isLoading()) {
+      <app-brand-loader size="md" label="Searching catalog..." />
+    } @else {
+      @if (activeQuery()) {
+        <p class="mb-4 text-sm text-zinc-600">
+          Showing <strong class="text-zinc-900 tabular-nums">{{ results().length }}</strong> results for
+          "<span class="font-medium text-zinc-900">{{ activeQuery() }}</span>"
+        </p>
+      }
+
+      @if (results().length === 0) {
+        <app-empty-state
+          title="No products matched your search"
+          description="Try searching for 'keyboard', 'headphones', 'tumbler', 'backpack', or browse all products."
+          actionLabel="Browse All Products"
+          actionRoute="/products"
+        />
+      } @else {
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          @for (product of results(); track product.id) {
+            <app-product-card [product]="product" />
+          }
+        </div>
+      }
+    }
+  </div>
+</div>

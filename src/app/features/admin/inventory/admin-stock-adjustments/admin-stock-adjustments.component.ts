@@ -1,0 +1,40 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { InventoryAdjustment } from '../../../../core/models/admin.model';
+import { CatalogService } from '../../../../core/services/catalog.service';
+import { ToastService } from '../../../../core/services/toast.service';
+
+@Component({
+  selector: 'app-admin-stock-adjustments',
+  standalone: true,
+  imports: [FormsModule, DatePipe],
+  templateUrl: './admin-stock-adjustments.component.html',
+})
+export class AdminStockAdjustmentsComponent {
+  readonly catalog = inject(CatalogService);
+  private readonly toast = inject(ToastService);
+
+  readonly skuOptions = computed(() =>
+    this.catalog.products().flatMap((p) =>
+      p.variants.map((v) => ({
+        key: `${p.id}::${v.id}`,
+        label: `${v.sku} — ${p.name} (${v.name})`,
+        stock: v.stock,
+      }))
+    )
+  );
+
+  selectedSkuKey = this.skuOptions()[0]?.key ?? '';
+  changeQty = 10;
+  reason: InventoryAdjustment['reason'] = 'restock';
+  notes = '';
+
+  submitAdjustment(): void {
+    const [productId, variantId] = this.selectedSkuKey.split('::');
+    if (!productId || !variantId || this.changeQty === 0) return;
+    this.catalog.adjustVariantStock(productId, variantId, Number(this.changeQty), this.reason, this.notes || 'Manual adjustment');
+    this.toast.success('Inventory adjustment recorded');
+    this.notes = '';
+  }
+}

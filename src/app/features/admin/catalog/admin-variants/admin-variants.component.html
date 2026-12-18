@@ -1,0 +1,43 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Product Variants Matrix</h1>
+    <p class="mt-1 text-xs text-zinc-500">All SKUs, color/size options, and unit pricing across the catalog.</p>
+  </div>
+
+  <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-zinc-200 bg-zinc-50 text-xs uppercase text-zinc-500">
+          <tr>
+            <th class="px-5 py-3 font-medium">SKU</th>
+            <th class="px-5 py-3 font-medium">Product</th>
+            <th class="px-5 py-3 font-medium">Variant</th>
+            <th class="px-5 py-3 font-medium">Price</th>
+            <th class="px-5 py-3 font-medium">Stock</th>
+            <th class="px-5 py-3 font-medium">Status</th>
+            <th class="px-5 py-3 text-right font-medium">Edit</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-zinc-100">
+          @for (row of rows(); track row.sku) {
+            <tr class="hover:bg-zinc-50">
+              <td class="px-5 py-3 text-xs font-medium text-zinc-900 tabular-nums">{{ row.sku }}</td>
+              <td class="px-5 py-3 text-zinc-800">{{ row.productName }}</td>
+              <td class="px-5 py-3 text-zinc-600">{{ row.variantName }}</td>
+              <td class="px-5 py-3 tabular-nums">{{ row.price | inr }}</td>
+              <td class="px-5 py-3 font-semibold tabular-nums">{{ row.stock }}</td>
+              <td class="px-5 py-3">
+                <app-status-badge [status]="row.stock > 0 ? 'in_stock' : 'out_of_stock'" />
+              </td>
+              <td class="px-5 py-3 text-right">
+                <a [routerLink]="['/admin/products', row.productId, 'edit']" class="text-xs font-medium text-teal-700 hover:underline">
+                  Edit
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

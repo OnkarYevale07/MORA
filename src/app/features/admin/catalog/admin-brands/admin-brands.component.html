@@ -1,0 +1,56 @@
+<div class="space-y-6">
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Brands</h1>
+      <p class="mt-1 text-xs text-zinc-500">Manage partner and in-house studio brands.</p>
+    </div>
+    <button
+      type="button"
+      (click)="showForm.set(!showForm())"
+      class="rounded-md bg-teal-700 px-4 py-2 text-xs font-medium text-white hover:bg-teal-800"
+    >
+      {{ showForm() ? 'Cancel' : '+ Add Brand' }}
+    </button>
+  </div>
+
+  @if (showForm()) {
+    <form (ngSubmit)="create()" class="rounded-xl border border-zinc-200 bg-white p-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div>
+        <label class="block text-xs font-medium text-zinc-700">Brand Name <span class="text-red-600">*</span></label>
+        <input [(ngModel)]="name" name="name" placeholder="e.g. Sony" required class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-zinc-700">Origin Country <span class="text-red-600">*</span></label>
+        <input [(ngModel)]="country" name="country" placeholder="e.g. Japan" required class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+      </div>
+      <div class="flex items-end">
+        <button type="submit" class="w-full rounded-md bg-zinc-900 px-4 py-2 text-sm font-medium text-white">Save Brand</button>
+      </div>
+    </form>
+  }
+
+  <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-zinc-200 bg-zinc-50 text-xs uppercase text-zinc-500">
+        <tr>
+          <th class="px-5 py-3 font-medium">Brand</th>
+          <th class="px-5 py-3 font-medium">Origin</th>
+          <th class="px-5 py-3 font-medium">Status</th>
+          <th class="px-5 py-3 text-right font-medium">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-zinc-100">
+        @for (b of catalog.brands(); track b.id) {
+          <tr>
+            <td class="px-5 py-3.5 font-medium text-zinc-900">{{ b.name }}</td>
+            <td class="px-5 py-3.5 text-zinc-600">{{ b.country }}</td>
+            <td class="px-5 py-3.5"><app-status-badge [status]="b.active ? 'active' : 'archived'" /></td>
+            <td class="px-5 py-3.5 text-right">
+              <button type="button" (click)="catalog.deleteBrand(b.id)" class="text-xs text-red-700 hover:underline">Remove</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

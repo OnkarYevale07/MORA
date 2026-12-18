@@ -1,0 +1,234 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
+import {
+  LucideAngularModule,
+  Heart,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Truck,
+  RotateCcw,
+  ShieldCheck,
+  CheckCircle2,
+  ZoomIn,
+  Zap,
+  MapPin,
+  FileText,
+  SlidersHorizontal,
+  Star,
+} from 'lucide-angular';
+import { ProductVariant } from '../../core/models/catalog.model';
+import { AuthService } from '../../core/services/auth.service';
+import { CartService } from '../../core/services/cart.service';
+import { CatalogService } from '../../core/services/catalog.service';
+import { ToastService } from '../../core/services/toast.service';
+import { WishlistService } from '../../core/services/wishlist.service';
+import { BreadcrumbsComponent, BreadcrumbItem } from '../../shared/components/breadcrumbs/breadcrumbs.component';
+import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
+import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
+import { StarRatingComponent } from '../../shared/components/star-rating/star-rating.component';
+import { InrCurrencyPipe } from '../../shared/pipes/inr-currency.pipe';
+
+@Component({
+  selector: 'app-product-details',
+  standalone: true,
+  imports: [
+    FormsModule,
+    DatePipe,
+    LucideAngularModule,
+    BreadcrumbsComponent,
+    EmptyStateComponent,
+    ProductCardComponent,
+    StarRatingComponent,
+    InrCurrencyPipe,
+  ],
+  templateUrl: './product-details.component.html',
+})
+export class ProductDetailsComponent {
+  readonly catalog = inject(CatalogService);
+  readonly cart = inject(CartService);
+  readonly wishlist = inject(WishlistService);
+  private readonly auth = inject(AuthService);
+  private readonly toast = inject(ToastService);
+  private readonly router = inject(Router);
+
+  readonly id = input.required<string>();
+
+  readonly selectedImageIdx = signal(0);
+  readonly zoomed = signal(false);
+  readonly hoverZoomActive = signal(false);
+  readonly zoomOriginX = signal(50);
+  readonly zoomOriginY = signal(50);
+  readonly selectedVariant = signal<ProductVariant | undefined>(undefined);
+  readonly quantity = signal(1);
+  readonly activeTab = signal<'overview' | 'specs' | 'care'>('overview');
+  readonly showReviewForm = signal(false);
+  readonly hoverRating = signal(0);
+  readonly pinDeliveryMsg = signal<string | null>(null);
+
+  pinCheckInput = '560038';
+  newReviewRating = 5;
+  newReviewTitle = '';
+  newReviewComment = '';
+
+  readonly Heart = Heart;
+  readonly Minus = Minus;
+  readonly Plus = Plus;
+  readonly ShoppingBag = ShoppingBag;
+  readonly Truck = Truck;
+  readonly RotateCcw = RotateCcw;
+  readonly ShieldCheck = ShieldCheck;
+  readonly CheckCircle2 = CheckCircle2;
+  readonly ZoomIn = ZoomIn;
+  readonly Zap = Zap;
+  readonly MapPin = MapPin;
+  readonly FileText = FileText;
+  readonly SlidersHorizontal = SlidersHorizontal;
+  readonly Star = Star;
+
+  readonly product = computed(() => this.catalog.getProductByIdOrSlug(this.id()));
+
+  readonly galleryImages = computed(() => {
+    const p = this.product();
+    if (!p) return [];
+    const variant = this.selectedVariant();
+    if (variant?.images && variant.images.length > 0) {
+      return variant.images;
+    }
+    const set = new Set<string>();
+    if (variant?.imageUrl) set.add(variant.imageUrl);
+    for (const img of p.images) set.add(img);
+    return Array.from(set);
+  });
+
+  readonly activeImage = computed(() => {
+    const imgs = this.galleryImages();
+    if (!imgs.length) return '';
+    return imgs[this.selectedImageIdx()] ?? imgs[0] ?? '';
+  });
+
+  readonly isWishlisted = computed(() => {
+    const p = this.product();
+    return p ? this.wishlist.isWishlisted(p.id) : false;
+  });
+
+  readonly reviews = computed(() => {
+    const p = this.product();
+    return p ? this.catalog.getReviewsForProduct(p.id) : [];
+  });
+
+  readonly relatedProducts = computed(() => {
+    const p = this.product();
+    if (!p) return [];
+    return this.catalog
+      .activeProducts()
+      .filter((item) => item.id !== p.id && item.categorySlug === p.categorySlug)
+      .slice(0, 4);
+  });
+
+  readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
+    const p = this.product();
+    if (!p) return [{ label: 'Home', route: '/' }, { label: 'Products', route: '/products' }];
+    return [
+      { label: 'Home', route: '/' },
+      { label: p.categoryName, route: ['/category', p.categorySlug] },
+      { label: p.name },
+    ];
+  });
+
+  constructor() {
+    effect(() => {
+      const p = this.product();
+      if (p) {
+        untracked(() => {
+          this.selectedImageIdx.set(0);
+          this.zoomed.set(false);
+          this.quantity.set(1);
+          const firstAvailable = p.variants.find((v) => v.active && v.stock > 0) ?? p.variants[0];
+          this.selectedVariant.set(firstAvailable);
+          this.catalog.recordProductView(p.id);
+        });
+      }
+    });
+  }
+
+  onImageMouseMove(event: MouseEvent): void {
+    const target = event.currentTarget as HTMLElement;
+    const rect = target.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x = Math.min(100, Math.max(0, ((event.clientX - rect.left) / rect.width) * 100));
+    const y = Math.min(100, Math.max(0, ((event.clientY - rect.top) / rect.height) * 100));
+    this.zoomOriginX.set(Number(x.toFixed(1)));
+    this.zoomOriginY.set(Number(y.toFixed(1)));
+    this.hoverZoomActive.set(true);
+  }
+
+  onImageMouseLeave(): void {
+    this.hoverZoomActive.set(false);
+  }
+
+  selectVariant(variant: ProductVariant): void {
+    this.selectedVariant.set(variant);
+    this.quantity.set(1);
+    this.selectedImageIdx.set(0);
+    this.zoomed.set(false);
+  }
+
+  incrementQty(): void {
+    const max = this.selectedVariant()?.stock ?? 1;
+    this.quantity.update((q) => Math.min(q + 1, max));
+  }
+
+  decrementQty(): void {
+    this.quantity.update((q) => Math.max(1, q - 1));
+  }
+
+  addToBag(): void {
+    const p = this.product();
+    const v = this.selectedVariant();
+    if (p && v) {
+      this.cart.addToCart(p, v, this.quantity(), true);
+    }
+  }
+
+  buyNow(): void {
+    const p = this.product();
+    const v = this.selectedVariant();
+    if (p && v) {
+      this.cart.addToCart(p, v, this.quantity(), false);
+      this.router.navigate(['/checkout']);
+    }
+  }
+
+  checkPinDelivery(): void {
+    const clean = this.pinCheckInput.trim();
+    if (!/^\d{6}$/.test(clean)) {
+      this.toast.error('Invalid PIN code', 'Please enter a 6-digit PIN code.');
+      return;
+    }
+    const est = this.product()?.deliveryEstimate ?? '2–4 business days';
+    this.pinDeliveryMsg.set(`Delivery available to ${clean} — Estimated ${est}. Cash on Delivery available.`);
+  }
+
+  submitReview(): void {
+    const p = this.product();
+    if (!p || !this.newReviewTitle.trim() || !this.newReviewComment.trim()) return;
+    const user = this.auth.currentUser();
+    this.catalog.addReview({
+      productId: p.id,
+      productName: p.name,
+      customerId: user?.id ?? 'guest',
+      customerName: user?.fullName ?? 'Guest Shopper',
+      rating: this.newReviewRating,
+      title: this.newReviewTitle.trim(),
+      comment: this.newReviewComment.trim(),
+      verifiedPurchase: Boolean(user),
+    });
+    this.newReviewTitle = '';
+    this.newReviewComment = '';
+    this.showReviewForm.set(false);
+    this.toast.success('Thank you!', 'Your review has been published.');
+  }
+}

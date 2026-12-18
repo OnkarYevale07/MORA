@@ -1,0 +1,14 @@
+@keyframes moraSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mora-ring {
+  animation: moraSpin 1s cubic-bezier(0.5, 0.15, 0.5, 0.85) infinite;
+}
+
+.mora-video-mask {
+  -webkit-mask-image: radial-gradient(circle, #000 62%, transparent 100%);
+  mask-image: radial-gradient(circle, #000 62%, transparent 100%);
+}

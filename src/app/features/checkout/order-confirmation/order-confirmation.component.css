@@ -1,0 +1,78 @@
+@keyframes confirmCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes circleDraw {
+  from {
+    stroke-dashoffset: 166;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes checkDraw {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes haloPulse {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes sectionFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.confirm-card {
+  animation: confirmCardIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.confirm-circle {
+  stroke-dasharray: 166;
+  stroke-dashoffset: 166;
+  animation: circleDraw 0.55s cubic-bezier(0.65, 0, 0.45, 1) 0.1s forwards;
+}
+
+.confirm-check {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: checkDraw 0.35s cubic-bezier(0.65, 0, 0.45, 1) 0.5s forwards;
+}
+
+.confirm-halo {
+  animation: haloPulse 1.2s ease-out 0.35s 2;
+}
+
+.confirm-section-1 {
+  animation: sectionFadeUp 0.4s ease-out 0.25s both;
+}
+
+.confirm-section-2 {
+  animation: sectionFadeUp 0.4s ease-out 0.4s both;
+}

@@ -1,0 +1,96 @@
+<div class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
+  @if (!order()) {
+    <app-empty-state
+      title="Order not found"
+      description="We could not locate that order reference."
+      actionLabel="View My Orders"
+      actionRoute="/account/orders"
+    />
+  } @else {
+    @let o = order()!;
+    <div class="confirm-card rounded-xl border border-zinc-200 bg-white p-8 shadow-xs">
+      <!-- Animated Success Checkmark Header -->
+      <div class="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+        <div class="relative flex h-14 w-14 shrink-0 items-center justify-center">
+          <span class="confirm-halo absolute inset-0 rounded-full bg-emerald-500/25"></span>
+          <svg viewBox="0 0 52 52" class="relative h-14 w-14" aria-hidden="true">
+            <circle
+              cx="26"
+              cy="26"
+              r="24"
+              fill="#ecfdf5"
+              stroke="#059669"
+              stroke-width="2.5"
+              class="confirm-circle"
+            />
+            <path
+              d="M15 27 L22.5 34.5 L37 19"
+              fill="none"
+              stroke="#059669"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="confirm-check"
+            />
+          </svg>
+        </div>
+
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Order Confirmed</p>
+          <h1 class="mt-0.5 text-2xl font-bold text-zinc-900">Thank you, {{ o.customerName }}!</h1>
+          <p class="mt-1 text-sm text-zinc-600">
+            Order <strong class="text-zinc-900 tabular-nums">{{ o.orderNumber }}</strong> has been placed and is being prepared.
+          </p>
+        </div>
+      </div>
+
+      <div class="confirm-section-1 mt-6 grid grid-cols-1 gap-4 rounded-lg border border-zinc-100 bg-zinc-50 p-4 text-xs sm:grid-cols-3">
+        <div>
+          <p class="text-zinc-500">Order Number</p>
+          <p class="mt-0.5 font-semibold text-zinc-900 tabular-nums">{{ o.orderNumber }}</p>
+        </div>
+        <div>
+          <p class="text-zinc-500">Estimated Delivery</p>
+          <p class="mt-0.5 font-semibold text-zinc-900">{{ o.deliveryEstimate }}</p>
+        </div>
+        <div>
+          <p class="text-zinc-500">Total Amount</p>
+          <p class="mt-0.5 font-semibold text-zinc-900 tabular-nums">{{ o.total | inr }}</p>
+        </div>
+      </div>
+
+      <div class="confirm-section-2 mt-6 border-t border-zinc-200 pt-5">
+        <h2 class="text-sm font-semibold text-zinc-900">Items Ordered</h2>
+        <ul class="mt-3 divide-y divide-zinc-100">
+          @for (item of o.items; track item.sku) {
+            <li class="flex items-center gap-3.5 py-3 text-sm">
+              <img [src]="item.imageUrl" [alt]="item.name" class="h-11 w-11 rounded border border-zinc-200 object-cover" />
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-medium text-zinc-900">{{ item.name }}</p>
+                <p class="text-xs text-zinc-500">{{ item.variantLabel }} × {{ item.quantity }}</p>
+              </div>
+              <span class="font-medium text-zinc-900 tabular-nums">{{ item.lineTotal | inr }}</span>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="confirm-section-2 mt-8 flex flex-wrap gap-3">
+        <a
+          [routerLink]="['/account/orders', o.orderNumber, 'track']"
+          class="inline-flex items-center gap-2 rounded-md bg-teal-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-800 transition-colors"
+        >
+          <lucide-icon [img]="Package" class="h-4 w-4" />
+          Track Order
+        </a>
+        <a
+          routerLink="/products"
+          class="inline-flex items-center gap-2 rounded-md border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50 transition-colors"
+        >
+          Continue Shopping
+          <lucide-icon [img]="ArrowRight" class="h-4 w-4" />
+        </a>
+      </div>
+    </div>
+  }
+</div>

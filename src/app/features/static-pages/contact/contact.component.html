@@ -1,0 +1,61 @@
+<div class="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+  <h1 class="text-3xl font-bold tracking-tight text-zinc-900">Contact & Support</h1>
+  <p class="mt-2 text-sm text-zinc-600">Our support team responds within 24 business hours (Mon–Sat, 9 AM – 6 PM IST).</p>
+
+  <div class="mt-8 grid grid-cols-1 gap-8 md:grid-cols-12">
+    <div class="md:col-span-7 rounded-xl border border-zinc-200 bg-white p-6">
+      @if (submitted()) {
+        <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+          Your support request has been submitted. Thank you for reaching out!
+        </div>
+      } @else {
+        <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="block text-xs font-medium text-zinc-700">Name <span class="text-red-600">*</span></label>
+              <input formControlName="name" type="text" placeholder="Your name" class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-700">Email <span class="text-red-600">*</span></label>
+              <input formControlName="email" type="email" placeholder="you@example.com" class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="block text-xs font-medium text-zinc-700">Order Number (Optional)</label>
+              <input formControlName="orderNumber" type="text" placeholder="MORA-2026-..." class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-700">Subject <span class="text-red-600">*</span></label>
+              <input formControlName="subject" type="text" placeholder="How can we help?" class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-700">Message <span class="text-red-600">*</span></label>
+            <textarea formControlName="message" rows="4" placeholder="Describe your question or issue..." class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm"></textarea>
+          </div>
+          <button
+            type="submit"
+            [disabled]="form.invalid"
+            class="rounded-md bg-teal-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-50"
+          >
+            Send Message
+          </button>
+        </form>
+      }
+    </div>
+
+    <div class="md:col-span-5 space-y-4">
+      <div class="rounded-xl border border-zinc-200 bg-white p-5 text-sm">
+        <h2 class="font-semibold text-zinc-900">Studio & Registered Office</h2>
+        <p class="mt-2 text-xs text-zinc-600 leading-relaxed">
+          MORA Essentials Pvt. Ltd.<br />
+          12th Main Road, Indiranagar<br />
+          Bengaluru, Karnataka 560038
+        </p>
+        <p class="mt-3 text-xs text-zinc-600">Email: support@mora.store</p>
+        <p class="text-xs text-zinc-600">Phone: +91 80 4123 9900</p>
+      </div>
+    </div>
+  </div>
+</div>
