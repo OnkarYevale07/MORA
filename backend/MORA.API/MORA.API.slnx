@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="../Domain/Domain.csproj" Id="e7e9f902-af15-4faa-9230-f117c8f00eda" />
+  <Project Path="../Infrastructure/Infrastructure.csproj" Id="57f9cc11-31e5-4e6f-8bd1-4c9e85d6b6bc" />
+  <Project Path="../Mora.Application/Application.csproj" Id="5a365a3a-9f36-43f2-936e-fd03855d843c" />
+  <Project Path="../Mora.Tests/Mora.Tests.csproj" />
+  <Project Path="API.csproj" />
+</Solution>

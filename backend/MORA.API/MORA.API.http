@@ -1,0 +1,6 @@
+@MORA.API_HostAddress = http://localhost:5128
+
+GET {{MORA.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
