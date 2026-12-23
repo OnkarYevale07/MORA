@@ -61,7 +61,7 @@ export class AdminInventoryComponent {
       productId,
       variantId,
       delta,
-      delta > 0 ? 'restock' : 'audit',
+      delta > 0 ? 'Restock' : 'Audit',
       `Quick adjustment (${delta > 0 ? '+' : ''}${delta})`
     );
     this.toast.success('Stock updated');

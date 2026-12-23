@@ -42,10 +42,10 @@ export class CheckoutComponent {
   readonly submitting = signal(false);
 
   readonly paymentMethods: { id: PaymentMethod; label: string; desc: string }[] = [
-    { id: 'upi', label: 'UPI (GPay / PhonePe)', desc: 'Simulated gateway redirect' },
-    { id: 'card', label: 'Credit / Debit Card', desc: 'Simulated tokenized checkout' },
-    { id: 'netbanking', label: 'NetBanking', desc: 'Simulated bank portal' },
-    { id: 'cod', label: 'Cash on Delivery', desc: 'Pay upon delivery' },
+    { id: 'Upi', label: 'UPI (GPay / PhonePe)', desc: 'Simulated gateway redirect' },
+    { id: 'Card', label: 'Credit / Debit Card', desc: 'Simulated tokenized checkout' },
+    { id: 'Netbanking', label: 'NetBanking', desc: 'Simulated bank portal' },
+    { id: 'Cod', label: 'Cash on Delivery', desc: 'Pay upon delivery' },
   ];
 
   readonly checkoutForm = this.fb.group({

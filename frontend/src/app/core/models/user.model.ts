@@ -1,4 +1,4 @@
-export type UserRole = 'guest' | 'customer' | 'support' | 'catalog_manager' | 'admin';
+export type UserRole = 'Guest' | 'Customer' | 'Support' | 'CatalogManager' | 'Admin';
 
 export interface User {
   id: string;
@@ -18,7 +18,7 @@ export interface CustomerSummary {
   fullName: string;
   email: string;
   phone: string;
-  status: 'active' | 'suspended';
+  status: 'Active' | 'Suspended';
   totalOrders: number;
   totalSpent: number;
   lastOrderAt?: string;

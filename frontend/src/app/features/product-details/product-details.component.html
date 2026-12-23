@@ -58,14 +58,26 @@
               ></div>
             }
 
-            <button
-              type="button"
-              (click)="zoomed.set(!zoomed())"
-              class="absolute bottom-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white/95 px-2 py-1 text-[11px] font-medium text-zinc-700 shadow-xs hover:bg-white"
-            >
-              <lucide-icon [img]="ZoomIn" class="h-3 w-3" />
-              {{ hoverZoomActive() ? 'Zooming' : zoomed() ? 'Reset' : 'Zoom' }}
-            </button>
+            <div class="absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1.5">
+              <button
+                type="button"
+                (click)="zoomed.set(!zoomed())"
+                class="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white/95 px-2 py-1 text-[11px] font-medium text-zinc-700 shadow-xs hover:bg-white"
+              >
+                <lucide-icon [img]="ZoomIn" class="h-3 w-3" />
+                {{ hoverZoomActive() ? 'Zooming' : zoomed() ? 'Reset' : 'Zoom' }}
+              </button>
+              <button
+                type="button"
+                (click)="lightboxOpen.set(true)"
+                class="inline-flex items-center gap-1 rounded-md border border-zinc-200 bg-white/95 px-2 py-1 text-[11px] font-medium text-zinc-700 shadow-xs hover:bg-white"
+                aria-label="Open fullscreen gallery"
+                title="Fullscreen gallery"
+              >
+                <lucide-icon [img]="Maximize2" class="h-3 w-3" />
+                Fullscreen
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -73,6 +85,27 @@
       <!-- Center: Product Info, Pricing & Variants (4 cols) -->
       <div class="lg:col-span-4 space-y-4">
         <div>
+          @if (p.isBestSeller || p.isNewArrival || p.featured) {
+            <div class="mb-2 flex flex-wrap items-center gap-1.5">
+              @if (p.isBestSeller) {
+                <span class="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900">
+                  <lucide-icon [img]="Award" class="h-3 w-3" />
+                  Best Seller
+                </span>
+              }
+              @if (p.isNewArrival) {
+                <span class="inline-flex items-center rounded bg-teal-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-teal-900">
+                  New Arrival
+                </span>
+              }
+              @if (p.featured && !p.isBestSeller) {
+                <span class="inline-flex items-center rounded bg-zinc-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-zinc-800">
+                  MORA Choice
+                </span>
+              }
+            </div>
+          }
+
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-teal-700">{{ p.brandName }}</span>
             <div class="flex items-center gap-2">
@@ -118,7 +151,15 @@
               }
             }
           </div>
-          <p class="mt-1 text-[11px] text-zinc-500">Inclusive of {{ p.taxRatePercent }}% GST</p>
+          <div class="mt-1.5 flex flex-wrap items-center gap-2 text-[11px] text-zinc-500">
+            <span>Inclusive of {{ p.taxRatePercent }}% GST</span>
+            @if (savingsAmount() > 0) {
+              <span class="rounded bg-emerald-50 px-2 py-0.5 font-semibold text-emerald-700">
+                You save {{ savingsAmount() | inr }}
+              </span>
+            }
+            <span>· UPI, Cards, NetBanking &amp; COD</span>
+          </div>
         </div>
 
         <!-- Variant Selection -->
@@ -178,6 +219,30 @@
                 Copy
               </button>
             </div>
+          </div>
+        </div>
+
+        <!-- Service Guarantees (Flipkart/Amazon style 4-badge strip) -->
+        <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div class="flex flex-col items-center rounded-lg border border-zinc-200 bg-white p-2.5 text-center">
+            <lucide-icon [img]="BadgeCheck" class="h-4 w-4 text-teal-700" />
+            <span class="mt-1 text-[11px] font-semibold text-zinc-900">100% Genuine</span>
+            <span class="text-[10px] text-zinc-500">Brand Authentic</span>
+          </div>
+          <div class="flex flex-col items-center rounded-lg border border-zinc-200 bg-white p-2.5 text-center">
+            <lucide-icon [img]="RotateCcw" class="h-4 w-4 text-teal-700" />
+            <span class="mt-1 text-[11px] font-semibold text-zinc-900">{{ p.returnWindowDays }}-Day Return</span>
+            <span class="text-[10px] text-zinc-500">Easy Exchange</span>
+          </div>
+          <div class="flex flex-col items-center rounded-lg border border-zinc-200 bg-white p-2.5 text-center">
+            <lucide-icon [img]="Truck" class="h-4 w-4 text-teal-700" />
+            <span class="mt-1 text-[11px] font-semibold text-zinc-900">Free Delivery</span>
+            <span class="text-[10px] text-zinc-500">Orders ₹1,999+</span>
+          </div>
+          <div class="flex flex-col items-center rounded-lg border border-zinc-200 bg-white p-2.5 text-center">
+            <lucide-icon [img]="ShieldCheck" class="h-4 w-4 text-teal-700" />
+            <span class="mt-1 text-[11px] font-semibold text-zinc-900">Secure Pay</span>
+            <span class="text-[10px] text-zinc-500">UPI · Card · COD</span>
           </div>
         </div>
 
@@ -274,7 +339,7 @@
             <button
               type="button"
               [disabled]="!selectedVariant() || selectedVariant()!.stock === 0"
-              (click)="addToBag()"
+              (click)="addToBag($event)"
               class="flex w-full items-center justify-center gap-2 rounded-md border border-zinc-900 bg-zinc-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800 disabled:cursor-not-allowed disabled:border-zinc-300 disabled:bg-zinc-300 transition-colors"
             >
               <lucide-icon [img]="ShoppingBag" class="h-3.5 w-3.5" />
@@ -366,6 +431,17 @@
             Care & Warranty
           </button>
         }
+        <button
+          type="button"
+          (click)="activeTab.set('qa')"
+          class="border-b-2 pb-3 transition-colors"
+          [class.border-zinc-900]="activeTab() === 'qa'"
+          [class.text-zinc-900]="activeTab() === 'qa'"
+          [class.border-transparent]="activeTab() !== 'qa'"
+          [class.text-zinc-500]="activeTab() !== 'qa'"
+        >
+          Q&amp;A
+        </button>
       </div>
 
       <div class="mt-6">
@@ -389,6 +465,22 @@
               @if (p.warranty) {
                 <p class="text-zinc-500">Warranty: {{ p.warranty }}</p>
               }
+            </div>
+          }
+          @case ('qa') {
+            <div class="max-w-3xl space-y-4 text-xs sm:text-sm">
+              <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-3.5">
+                <p class="font-semibold text-zinc-900">Q: Does this include a GST invoice and brand warranty?</p>
+                <p class="mt-1 text-zinc-600">A: Yes, all prices include {{ p.taxRatePercent }}% GST. {{ p.warranty ? 'Warranty: ' + p.warranty + '.' : 'Covered under MORA quality assurance.' }}</p>
+              </div>
+              <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-3.5">
+                <p class="font-semibold text-zinc-900">Q: What is the return &amp; exchange policy?</p>
+                <p class="mt-1 text-zinc-600">A: Eligible for a {{ p.returnWindowDays }}-day easy return or exchange from Account → Returns.</p>
+              </div>
+              <div class="rounded-lg border border-zinc-100 bg-zinc-50 p-3.5">
+                <p class="font-semibold text-zinc-900">Q: Is Cash on Delivery (COD) available?</p>
+                <p class="mt-1 text-zinc-600">A: Yes, COD along with UPI, Credit/Debit Cards, and NetBanking are supported at Checkout.</p>
+              </div>
             </div>
           }
         }
@@ -475,6 +567,31 @@
         </form>
       }
 
+      <!-- AI Review Summary -->
+      @if (reviewSummary(); as rs) {
+        <div class="mt-5 rounded-lg border border-teal-200/80 bg-teal-50/40 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-900">
+              <lucide-icon [img]="Sparkles" class="h-3.5 w-3.5 text-teal-700" />
+              AI Review Summary
+            </span>
+            <span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium capitalize text-teal-800 border border-teal-200">
+              {{ rs.sentiment }} sentiment
+            </span>
+          </div>
+          <p class="mt-2 text-xs sm:text-sm text-zinc-700 leading-relaxed">{{ rs.summary }}</p>
+          @if (rs.highlights.length > 0) {
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              @for (h of rs.highlights; track h) {
+                <span class="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-zinc-700 border border-zinc-200">
+                  ✓ {{ h }}
+                </span>
+              }
+            </div>
+          }
+        </div>
+      }
+
       <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
         <!-- Rating Breakdown Histogram -->
         <div class="lg:col-span-4 rounded-lg border border-zinc-100 bg-zinc-50/70 p-4 space-y-2.5 self-start">
@@ -555,13 +672,111 @@
     <!-- Related Products -->
     @if (relatedProducts().length > 0) {
       <section class="mt-12">
-        <h2 class="text-xl font-bold tracking-tight text-zinc-900">Related Products</h2>
+        <h2 class="text-xl font-bold tracking-tight text-zinc-900">Recommended For You</h2>
         <div class="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           @for (rel of relatedProducts(); track rel.id) {
             <app-product-card [product]="rel" />
           }
         </div>
       </section>
+    }
+
+    <!-- Recently Viewed -->
+    @if (recentlyViewed().length > 0) {
+      <section class="mt-12 border-t border-zinc-200 pt-8 pb-16 lg:pb-0">
+        <h2 class="text-xl font-bold tracking-tight text-zinc-900">Recently Viewed</h2>
+        <div class="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          @for (rv of recentlyViewed(); track rv.id) {
+            <app-product-card [product]="rv" />
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Mobile Sticky Bottom Action Bar -->
+    <div class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-zinc-200 bg-white/95 px-4 py-3 backdrop-blur-xs shadow-lg lg:hidden">
+      <div class="tabular-nums">
+        <p class="text-sm font-bold text-zinc-900">{{ (selectedVariant()?.price ?? p.price) | inr }}</p>
+        <p class="text-[10px] text-zinc-500 truncate max-w-[110px]">{{ selectedVariant()?.name }}</p>
+      </div>
+      <div class="flex flex-1 gap-2">
+        <button
+          type="button"
+          [disabled]="!selectedVariant() || selectedVariant()!.stock === 0"
+          (click)="addToBag($event)"
+          class="flex-1 rounded-md border border-zinc-900 bg-zinc-900 py-2.5 text-xs font-semibold text-white disabled:opacity-40"
+        >
+          Add to Bag
+        </button>
+        <button
+          type="button"
+          [disabled]="!selectedVariant() || selectedVariant()!.stock === 0"
+          (click)="buyNow()"
+          class="flex-1 rounded-md bg-teal-700 py-2.5 text-xs font-semibold text-white disabled:opacity-40"
+        >
+          Buy Now
+        </button>
+      </div>
+    </div>
+
+    <!-- Fullscreen Image Lightbox -->
+    @if (lightboxOpen()) {
+      <div class="fixed inset-0 z-[100] flex flex-col bg-zinc-950/95 p-4 text-white">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-zinc-300 truncate">{{ p.name }} ({{ selectedImageIdx() + 1 }} / {{ galleryImages().length }})</span>
+          <button
+            type="button"
+            (click)="lightboxOpen.set(false)"
+            class="rounded-md bg-white/10 p-2 text-white hover:bg-white/20"
+            aria-label="Close fullscreen gallery"
+          >
+            <lucide-icon [img]="X" class="h-5 w-5" />
+          </button>
+        </div>
+
+        <div class="relative flex flex-1 items-center justify-center overflow-hidden py-4">
+          @if (galleryImages().length > 1) {
+            <button
+              type="button"
+              (click)="prevLightboxImage()"
+              class="absolute left-2 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20"
+              aria-label="Previous image"
+            >
+              <lucide-icon [img]="ChevronLeft" class="h-5 w-5" />
+            </button>
+          }
+
+          <img [src]="activeImage()" [alt]="p.name" class="max-h-[75vh] max-w-full rounded-lg object-contain" />
+
+          @if (galleryImages().length > 1) {
+            <button
+              type="button"
+              (click)="nextLightboxImage()"
+              class="absolute right-2 rounded-full bg-white/10 p-2.5 text-white hover:bg-white/20"
+              aria-label="Next image"
+            >
+              <lucide-icon [img]="ChevronRight" class="h-5 w-5" />
+            </button>
+          }
+        </div>
+
+        @if (galleryImages().length > 1) {
+          <div class="flex justify-center gap-2 overflow-x-auto pb-2">
+            @for (img of galleryImages(); track img; let idx = $index) {
+              <button
+                type="button"
+                (click)="selectedImageIdx.set(idx)"
+                class="h-14 w-14 shrink-0 overflow-hidden rounded-md border-2 transition-all"
+                [class.border-teal-400]="selectedImageIdx() === idx"
+                [class.border-transparent]="selectedImageIdx() !== idx"
+                [class.opacity-60]="selectedImageIdx() !== idx"
+              >
+                <img [src]="img" [alt]="p.name + ' preview ' + (idx + 1)" class="h-full w-full object-cover" />
+              </button>
+            }
+          </div>
+        }
+      </div>
     }
   }
 </div>

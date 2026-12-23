@@ -23,8 +23,17 @@ import {
   Tag,
   ThumbsUp,
   Copy,
+  Sparkles,
+  Maximize2,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Award,
+  BadgeCheck,
+  HelpCircle,
 } from 'lucide-angular';
 import { Product, ProductVariant } from '../../core/models/catalog.model';
+import { AiReviewSummaryResponse, AiService } from '../../core/services/ai.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { CatalogService } from '../../core/services/catalog.service';
@@ -61,17 +70,19 @@ export class ProductDetailsComponent {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient);
+  private readonly ai = inject(AiService);
 
   readonly id = input.required<string>();
 
   readonly selectedImageIdx = signal(0);
   readonly zoomed = signal(false);
+  readonly lightboxOpen = signal(false);
   readonly hoverZoomActive = signal(false);
   readonly zoomOriginX = signal(50);
   readonly zoomOriginY = signal(50);
   readonly selectedVariant = signal<ProductVariant | undefined>(undefined);
   readonly quantity = signal(1);
-  readonly activeTab = signal<'overview' | 'specs' | 'care'>('overview');
+  readonly activeTab = signal<'overview' | 'specs' | 'care' | 'qa'>('overview');
   readonly showReviewForm = signal(false);
   readonly hoverRating = signal(0);
   readonly pinDeliveryMsg = signal<string | null>(null);
@@ -101,9 +112,18 @@ export class ProductDetailsComponent {
   readonly Tag = Tag;
   readonly ThumbsUp = ThumbsUp;
   readonly Copy = Copy;
+  readonly Sparkles = Sparkles;
+  readonly Maximize2 = Maximize2;
+  readonly ChevronLeft = ChevronLeft;
+  readonly ChevronRight = ChevronRight;
+  readonly X = X;
+  readonly Award = Award;
+  readonly BadgeCheck = BadgeCheck;
+  readonly HelpCircle = HelpCircle;
 
   readonly product = signal<Product | undefined>(undefined);
   readonly relatedProducts = signal<Product[]>([]);
+  readonly reviewSummary = signal<AiReviewSummaryResponse | null>(null);
   readonly isLoading = signal(true);
 
   readonly galleryImages = computed(() => {
@@ -151,6 +171,22 @@ export class ProductDetailsComponent {
     return star === null ? list : list.filter((r) => Math.round(r.rating) === star);
   });
 
+  readonly recentlyViewed = computed(() => {
+    const currentId = this.product()?.id;
+    return this.catalog
+      .recentlyViewedProducts()
+      .filter((item) => item.id !== currentId)
+      .slice(0, 4);
+  });
+
+  readonly savingsAmount = computed(() => {
+    const p = this.product();
+    if (!p) return 0;
+    const price = this.selectedVariant()?.price ?? p.price;
+    const orig = this.selectedVariant()?.originalPrice ?? p.originalPrice ?? 0;
+    return orig > price ? orig - price : 0;
+  });
+
   readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
     const p = this.product();
     if (!p) return [{ label: 'Home', route: '/' }, { label: 'Products', route: '/products' }];
@@ -175,9 +211,11 @@ export class ProductDetailsComponent {
         this.isLoading.set(true);
         this.product.set(undefined);
         this.relatedProducts.set([]);
+        this.reviewSummary.set(null);
       });
 
       let relatedSub: { unsubscribe(): void } | undefined;
+      let summarySub: { unsubscribe(): void } | undefined;
       const productSub = this.catalog.fetchProductByIdOrSlug(idOrSlug).subscribe({
         next: (p) => {
           this.product.set(p);
@@ -189,17 +227,22 @@ export class ProductDetailsComponent {
           this.selectedVariant.set(firstAvailable);
           this.catalog.recordProductView(p.id);
 
-          relatedSub = this.catalog
-            .fetchProductsPage({ categorySlug: p.categorySlug, page: 1, pageSize: 5 })
-            .subscribe({
-              next: (res) => {
-                this.relatedProducts.set(res.items.filter((item) => item.id !== p.id).slice(0, 4));
-              },
-            });
+          relatedSub = this.ai.getRecommendations(p.id, 4).subscribe({
+            next: (res) => {
+              this.relatedProducts.set(res.items);
+            },
+          });
+
+          summarySub = this.ai.getReviewSummary(p.id).subscribe({
+            next: (res) => {
+              this.reviewSummary.set(res.hasReviews ? res : null);
+            },
+          });
         },
         error: () => {
           this.product.set(undefined);
           this.relatedProducts.set([]);
+          this.reviewSummary.set(null);
           this.isLoading.set(false);
         },
       });
@@ -207,6 +250,7 @@ export class ProductDetailsComponent {
       onCleanup(() => {
         productSub.unsubscribe();
         relatedSub?.unsubscribe();
+        summarySub?.unsubscribe();
       });
     });
   }
@@ -233,6 +277,18 @@ export class ProductDetailsComponent {
     this.zoomed.set(false);
   }
 
+  prevLightboxImage(): void {
+    const len = this.galleryImages().length;
+    if (len <= 1) return;
+    this.selectedImageIdx.update((i) => (i - 1 + len) % len);
+  }
+
+  nextLightboxImage(): void {
+    const len = this.galleryImages().length;
+    if (len <= 1) return;
+    this.selectedImageIdx.update((i) => (i + 1) % len);
+  }
+
   incrementQty(): void {
     const max = this.selectedVariant()?.stock ?? 1;
     this.quantity.update((q) => Math.min(q + 1, max));
@@ -242,7 +298,8 @@ export class ProductDetailsComponent {
     this.quantity.update((q) => Math.max(1, q - 1));
   }
 
-  addToBag(): void {
+  addToBag(event?: Event): void {
+    (event?.currentTarget as HTMLElement | null)?.blur();
     const p = this.product();
     const v = this.selectedVariant();
     if (p && v) {

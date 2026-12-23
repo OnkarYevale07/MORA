@@ -34,7 +34,7 @@ export class LoginComponent {
     this.auth.loginWithPassword(email, password).subscribe({
       next: (user) => {
         this.submitting.set(false);
-        this.router.navigate([user.role === 'customer' ? '/' : '/admin']);
+        this.router.navigate([user.role === 'Customer' ? '/' : '/admin']);
       },
       error: () => {
         this.submitting.set(false);

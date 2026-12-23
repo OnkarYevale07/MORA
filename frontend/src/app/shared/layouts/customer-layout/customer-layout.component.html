@@ -506,4 +506,7 @@
 
   <app-cart-drawer />
   <app-policy-modal />
+  @if (!isAuthRoute()) {
+    <app-ai-assistant />
+  }
 </div>

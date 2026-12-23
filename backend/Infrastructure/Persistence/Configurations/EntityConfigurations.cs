@@ -34,6 +34,8 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasKey(u => u.Id);
         builder.HasIndex(u => u.Email).IsUnique();
         builder.HasIndex(u => new { u.Role, u.Status });
+        builder.Property(u => u.Role).HasConversion<string>().HasMaxLength(32);
+        builder.Property(u => u.Status).HasConversion<string>().HasMaxLength(32);
         builder.Property(u => u.FullName).HasMaxLength(150).IsRequired();
         builder.Property(u => u.Email).HasMaxLength(256).IsRequired();
         builder.Property(u => u.Phone).HasMaxLength(32).IsRequired();
@@ -84,6 +86,7 @@ public sealed class RoleDefinitionConfiguration : IEntityTypeConfiguration<RoleD
     {
         builder.HasKey(r => r.Id);
         builder.HasIndex(r => r.Role).IsUnique();
+        builder.Property(r => r.Role).HasConversion<string>().HasMaxLength(32);
         builder.Property(r => r.Name).HasMaxLength(100).IsRequired();
         builder.Property(r => r.Description).HasMaxLength(500).IsRequired();
         builder.Property(r => r.Permissions).ConfigureJsonList();
@@ -138,6 +141,7 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.HasIndex(p => new { p.Status, p.Featured, p.ReviewCount });
         builder.HasIndex(p => new { p.Status, p.CategoryId, p.Price });
         builder.HasIndex(p => new { p.Status, p.CreatedAt });
+        builder.Property(p => p.Status).HasConversion<string>().HasMaxLength(32);
         builder.Property(p => p.Name).HasMaxLength(200).IsRequired();
         builder.Property(p => p.Slug).HasMaxLength(220).IsRequired();
         builder.Property(p => p.Sku).HasMaxLength(64).IsRequired();
@@ -212,6 +216,7 @@ public sealed class CouponConfiguration : IEntityTypeConfiguration<Coupon>
         builder.HasIndex(c => c.Code).IsUnique();
         builder.HasIndex(c => new { c.Active, c.ValidUntilUtc });
         builder.Property(c => c.ConcurrencyStamp).IsConcurrencyToken();
+        builder.Property(c => c.DiscountType).HasConversion<string>().HasMaxLength(32);
         builder.Property(c => c.Code).HasMaxLength(50).IsRequired();
         builder.Property(c => c.Value).HasPrecision(18, 2);
         builder.Property(c => c.MinOrderAmount).HasPrecision(18, 2);
@@ -225,6 +230,7 @@ public sealed class PromotionConfiguration : IEntityTypeConfiguration<Promotion>
     {
         builder.HasKey(p => p.Id);
         builder.HasIndex(p => new { p.Active, p.StartsAtUtc, p.EndsAtUtc });
+        builder.Property(p => p.DiscountType).HasConversion<string>().HasMaxLength(32);
         builder.Property(p => p.Name).HasMaxLength(150).IsRequired();
         builder.Property(p => p.Value).HasPrecision(18, 2);
         builder.Property(p => p.MinSpend).HasPrecision(18, 2);
@@ -244,6 +250,10 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
         builder.HasIndex(o => new { o.CustomerId, o.CreatedAt });
         builder.HasIndex(o => o.Status);
         builder.HasIndex(o => o.CreatedAt);
+        builder.Property(o => o.DeliveryMethod).HasConversion<string>().HasMaxLength(32);
+        builder.Property(o => o.Status).HasConversion<string>().HasMaxLength(32);
+        builder.Property(o => o.PaymentMethod).HasConversion<string>().HasMaxLength(32);
+        builder.Property(o => o.PaymentStatus).HasConversion<string>().HasMaxLength(32);
         builder.Property(o => o.OrderNumber).HasMaxLength(40).IsRequired();
         builder.Property(o => o.Subtotal).HasPrecision(18, 2);
         builder.Property(o => o.DiscountAmount).HasPrecision(18, 2);
@@ -301,6 +311,7 @@ public sealed class ReturnRequestConfiguration : IEntityTypeConfiguration<Return
         builder.HasIndex(r => r.OrderId);
         builder.HasIndex(r => new { r.CustomerId, r.CreatedAt });
         builder.HasIndex(r => r.Status);
+        builder.Property(r => r.Status).HasConversion<string>().HasMaxLength(32);
         builder.Property(r => r.ReturnNumber).HasMaxLength(40).IsRequired();
         builder.Property(r => r.RefundAmount).HasPrecision(18, 2);
         builder.HasOne(r => r.Order).WithMany().HasForeignKey(r => r.OrderId).OnDelete(DeleteBehavior.Cascade);
@@ -314,6 +325,7 @@ public sealed class ReviewConfiguration : IEntityTypeConfiguration<Review>
         builder.HasKey(r => r.Id);
         builder.HasIndex(r => new { r.ProductId, r.Status, r.CreatedAt });
         builder.HasIndex(r => r.CustomerId);
+        builder.Property(r => r.Status).HasConversion<string>().HasMaxLength(32);
         builder.HasOne(r => r.Product).WithMany(p => p.Reviews).HasForeignKey(r => r.ProductId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne(r => r.Customer).WithMany(u => u.Reviews).HasForeignKey(r => r.CustomerId).OnDelete(DeleteBehavior.Cascade);
     }
@@ -347,6 +359,7 @@ public sealed class InventoryAdjustmentConfiguration : IEntityTypeConfiguration<
         builder.HasKey(a => a.Id);
         builder.HasIndex(a => new { a.ProductId, a.VariantId, a.CreatedAt });
         builder.HasIndex(a => a.CreatedAt);
+        builder.Property(a => a.Reason).HasConversion<string>().HasMaxLength(32);
         builder.Property(a => a.Sku).HasMaxLength(64).IsRequired();
         builder.Property(a => a.ProductName).HasMaxLength(200).IsRequired();
         builder.Property(a => a.VariantLabel).HasMaxLength(150);
@@ -363,6 +376,7 @@ public sealed class ShipmentEventConfiguration : IEntityTypeConfiguration<Shipme
     {
         builder.HasKey(s => s.Id);
         builder.HasIndex(s => new { s.OrderId, s.TimestampUtc });
+        builder.Property(s => s.Status).HasConversion<string>().HasMaxLength(32);
         builder.Property(s => s.Title).HasMaxLength(150).IsRequired();
         builder.Property(s => s.Description).HasMaxLength(500);
         builder.Property(s => s.Location).HasMaxLength(150);
@@ -375,6 +389,7 @@ public sealed class SupportTicketConfiguration : IEntityTypeConfiguration<Suppor
     {
         builder.HasKey(t => t.Id);
         builder.HasIndex(t => new { t.Status, t.CreatedAt });
+        builder.Property(t => t.Status).HasConversion<string>().HasMaxLength(32);
         builder.Property(t => t.Email).HasMaxLength(256).IsRequired();
         builder.Property(t => t.Subject).HasMaxLength(200).IsRequired();
     }

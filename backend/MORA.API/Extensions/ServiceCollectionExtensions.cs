@@ -123,10 +123,10 @@ public static class ServiceCollectionExtensions
             });
 
         services.AddAuthorizationBuilder()
-            .AddPolicy(PolicyAdminOnly, policy => policy.RequireRole("admin"))
-            .AddPolicy(PolicyCatalogStaff, policy => policy.RequireRole("admin", "catalog_manager"))
-            .AddPolicy(PolicySupportStaff, policy => policy.RequireRole("admin", "support"))
-            .AddPolicy(PolicyStaffOnly, policy => policy.RequireRole("admin", "catalog_manager", "support"));
+            .AddPolicy(PolicyAdminOnly, policy => policy.RequireRole("Admin"))
+            .AddPolicy(PolicyCatalogStaff, policy => policy.RequireRole("Admin", "CatalogManager"))
+            .AddPolicy(PolicySupportStaff, policy => policy.RequireRole("Admin", "Support"))
+            .AddPolicy(PolicyStaffOnly, policy => policy.RequireRole("Admin", "CatalogManager", "Support"));
 
         return services;
     }

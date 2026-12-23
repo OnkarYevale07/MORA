@@ -143,5 +143,16 @@
         </div>
       </div>
     </div>
+
+    @if (recommendations().length > 0) {
+      <section class="mt-10 border-t border-zinc-200 pt-8">
+        <h2 class="text-lg font-bold tracking-tight text-zinc-900">Customers Also Bought</h2>
+        <div class="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          @for (rec of recommendations(); track rec.id) {
+            <app-product-card [product]="rec" />
+          }
+        </div>
+      </section>
+    }
   }
 </div>

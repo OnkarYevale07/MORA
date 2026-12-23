@@ -53,7 +53,7 @@ export class CartService {
     let couponDiscount = 0;
     const coupon = this._appliedCoupon();
     if (coupon && items.length > 0 && subtotal >= coupon.minOrderAmount) {
-      if (coupon.discountType === 'percentage') {
+      if (coupon.discountType === 'Percentage') {
         couponDiscount = Math.round((subtotal * coupon.value) / 100);
         if (coupon.maxDiscountAmount) {
           couponDiscount = Math.min(couponDiscount, coupon.maxDiscountAmount);
@@ -223,7 +223,7 @@ export class CartService {
               id: 'applied',
               code: res.code ?? code,
               description: res.message,
-              discountType: res.discountType ?? 'fixed',
+              discountType: res.discountType ?? 'Fixed',
               value: res.value ?? res.discountAmount,
               minOrderAmount: res.minOrderAmount ?? 0,
               maxDiscountAmount: res.maxDiscountAmount,

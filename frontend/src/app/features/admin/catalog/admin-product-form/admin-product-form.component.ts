@@ -1,8 +1,9 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { LucideAngularModule, Upload, X, Plus } from 'lucide-angular';
+import { LucideAngularModule, Upload, X, Plus, Sparkles } from 'lucide-angular';
 import { Product, ProductStatus } from '../../../../core/models/catalog.model';
+import { AiService } from '../../../../core/services/ai.service';
 import { CatalogService } from '../../../../core/services/catalog.service';
 import { ToastService } from '../../../../core/services/toast.service';
 
@@ -17,10 +18,13 @@ export class AdminProductFormComponent {
   private readonly fb = inject(FormBuilder);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly ai = inject(AiService);
 
   readonly Upload = Upload;
   readonly X = X;
   readonly Plus = Plus;
+  readonly Sparkles = Sparkles;
+  readonly generatingCopy = signal(false);
 
   readonly id = input<string | undefined>(undefined);
   readonly existing = signal<Product | undefined>(undefined);
@@ -116,6 +120,39 @@ export class AdminProductFormComponent {
         []
       )
     );
+  }
+
+  generateWithAi(): void {
+    const name = (this.form.value.name ?? '').trim();
+    if (!name) {
+      this.toast.error('Product name required', 'Enter a product name first to generate AI copy.');
+      return;
+    }
+
+    const cat = this.catalog.categories().find((c) => c.id === this.form.value.categoryId)?.name;
+    const brand = this.catalog.brands().find((b) => b.id === this.form.value.brandId)?.name;
+
+    this.generatingCopy.set(true);
+    this.ai
+      .generateProductCopy({
+        name,
+        brandName: brand,
+        categoryName: cat,
+        price: Number(this.form.value.price ?? 0) || undefined,
+      })
+      .subscribe({
+        next: (res) => {
+          this.form.patchValue({
+            shortDescription: res.shortDescription ?? this.form.value.shortDescription,
+            description: res.description ?? this.form.value.description,
+          });
+          this.generatingCopy.set(false);
+          this.toast.success('AI copy generated');
+        },
+        error: () => {
+          this.generatingCopy.set(false);
+        },
+      });
   }
 
   getVariantImages(index: number): string[] {

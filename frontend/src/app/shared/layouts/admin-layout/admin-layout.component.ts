@@ -78,7 +78,7 @@ export class AdminLayoutComponent {
   readonly LogOut = LogOut;
 
   readonly roleLabel = computed(() => {
-    const r = this.auth.currentUser()?.role ?? 'admin';
+    const r = this.auth.currentUser()?.role ?? 'Admin';
     return r.replace('_', ' ');
   });
 
@@ -86,52 +86,52 @@ export class AdminLayoutComponent {
     {
       label: 'Overview',
       items: [
-        { label: 'Dashboard', route: '/admin', icon: LayoutDashboard, exact: true, roles: ['admin', 'catalog_manager', 'support'] },
-        { label: 'Sales Analytics', route: '/admin/analytics', icon: BarChart3, roles: ['admin'] },
+        { label: 'Dashboard', route: '/admin', icon: LayoutDashboard, exact: true, roles: ['Admin', 'CatalogManager', 'Support'] },
+        { label: 'Sales Analytics', route: '/admin/analytics', icon: BarChart3, roles: ['Admin'] },
       ],
     },
     {
       label: 'Catalog',
       items: [
-        { label: 'Products', route: '/admin/products', icon: Package, roles: ['admin', 'catalog_manager'] },
-        { label: 'Categories', route: '/admin/categories', icon: FolderTree, roles: ['admin', 'catalog_manager'] },
-        { label: 'Brands', route: '/admin/brands', icon: Award, roles: ['admin', 'catalog_manager'] },
-        { label: 'Variants', route: '/admin/variants', icon: Layers, roles: ['admin', 'catalog_manager'] },
+        { label: 'Products', route: '/admin/products', icon: Package, roles: ['Admin', 'CatalogManager'] },
+        { label: 'Categories', route: '/admin/categories', icon: FolderTree, roles: ['Admin', 'CatalogManager'] },
+        { label: 'Brands', route: '/admin/brands', icon: Award, roles: ['Admin', 'CatalogManager'] },
+        { label: 'Variants', route: '/admin/variants', icon: Layers, roles: ['Admin', 'CatalogManager'] },
       ],
     },
     {
       label: 'Inventory & Orders',
       items: [
-        { label: 'Inventory', route: '/admin/inventory', icon: Warehouse, exact: true, roles: ['admin', 'catalog_manager'] },
-        { label: 'Stock Adjustments', route: '/admin/inventory/adjustments', icon: ClipboardList, roles: ['admin', 'catalog_manager'] },
-        { label: 'Orders', route: '/admin/orders', icon: ShoppingCart, roles: ['admin', 'support'] },
-        { label: 'Returns & Refunds', route: '/admin/returns', icon: RotateCcw, roles: ['admin', 'support'] },
+        { label: 'Inventory', route: '/admin/inventory', icon: Warehouse, exact: true, roles: ['Admin', 'CatalogManager'] },
+        { label: 'Stock Adjustments', route: '/admin/inventory/adjustments', icon: ClipboardList, roles: ['Admin', 'CatalogManager'] },
+        { label: 'Orders', route: '/admin/orders', icon: ShoppingCart, roles: ['Admin', 'Support'] },
+        { label: 'Returns & Refunds', route: '/admin/returns', icon: RotateCcw, roles: ['Admin', 'Support'] },
       ],
     },
     {
       label: 'Customers & Growth',
       items: [
-        { label: 'Customers', route: '/admin/customers', icon: Users, roles: ['admin', 'support'] },
-        { label: 'Coupons', route: '/admin/coupons', icon: Ticket, roles: ['admin'] },
-        { label: 'Promotions', route: '/admin/promotions', icon: Sparkles, roles: ['admin'] },
-        { label: 'Reviews Moderation', route: '/admin/reviews', icon: MessageSquare, roles: ['admin', 'catalog_manager', 'support'] },
+        { label: 'Customers', route: '/admin/customers', icon: Users, roles: ['Admin', 'Support'] },
+        { label: 'Coupons', route: '/admin/coupons', icon: Ticket, roles: ['Admin'] },
+        { label: 'Promotions', route: '/admin/promotions', icon: Sparkles, roles: ['Admin'] },
+        { label: 'Reviews Moderation', route: '/admin/reviews', icon: MessageSquare, roles: ['Admin', 'CatalogManager', 'Support'] },
       ],
     },
     {
       label: 'Configuration',
       items: [
-        { label: 'Shipping', route: '/admin/shipping', icon: Truck, roles: ['admin'] },
-        { label: 'Tax Rules', route: '/admin/tax', icon: Percent, roles: ['admin'] },
-        { label: 'Homepage Content', route: '/admin/content', icon: LayoutTemplate, roles: ['admin'] },
-        { label: 'Reports & Exports', route: '/admin/reports', icon: FileSpreadsheet, roles: ['admin'] },
-        { label: 'Roles & Permissions', route: '/admin/roles', icon: Shield, roles: ['admin'] },
-        { label: 'Admin Settings', route: '/admin/settings', icon: Settings, roles: ['admin'] },
+        { label: 'Shipping', route: '/admin/shipping', icon: Truck, roles: ['Admin'] },
+        { label: 'Tax Rules', route: '/admin/tax', icon: Percent, roles: ['Admin'] },
+        { label: 'Homepage Content', route: '/admin/content', icon: LayoutTemplate, roles: ['Admin'] },
+        { label: 'Reports & Exports', route: '/admin/reports', icon: FileSpreadsheet, roles: ['Admin'] },
+        { label: 'Roles & Permissions', route: '/admin/roles', icon: Shield, roles: ['Admin'] },
+        { label: 'Admin Settings', route: '/admin/settings', icon: Settings, roles: ['Admin'] },
       ],
     },
   ];
 
   readonly visibleNavGroups = computed(() => {
-    const role = this.auth.currentUser()?.role ?? 'guest';
+    const role = this.auth.currentUser()?.role ?? 'Guest';
     return this.navGroups
       .map((group) => ({
         ...group,

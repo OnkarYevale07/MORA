@@ -23,7 +23,7 @@ export class AdminCouponsComponent {
   readonly templateSample = ['SAVE15', 'percentage', '15', '1500', '250', 'true'];
 
   code = '';
-  discountType: 'percentage' | 'fixed' = 'percentage';
+  discountType: 'Percentage' | 'Fixed' = 'Percentage';
   value = 15;
 
   create(): void {
@@ -31,7 +31,7 @@ export class AdminCouponsComponent {
     this.adminConfig.saveCoupon({
       id: `cpn-${Date.now()}`,
       code: this.code.trim().toUpperCase(),
-      description: `${this.value}${this.discountType === 'percentage' ? '%' : '₹'} off`,
+      description: `${this.value}${this.discountType === 'Percentage' ? '%' : '₹'} off`,
       discountType: this.discountType,
       value: Number(this.value),
       minOrderAmount: 1500,
@@ -65,7 +65,7 @@ export class AdminCouponsComponent {
     for (const r of rows) {
       const code = (r['Code'] || r['code'] || '').trim().toUpperCase();
       if (!code) continue;
-      const discountType = (r['DiscountType'] || 'percentage').toLowerCase() === 'fixed' ? 'fixed' : 'percentage';
+      const discountType = (r['DiscountType'] || 'Percentage').toLowerCase() === 'fixed' ? 'Fixed' : 'Percentage';
       const value = Math.max(1, Number(r['Value'] || 10));
       const minOrderAmount = Math.max(0, Number(r['MinOrderAmount'] || 0));
       const usageLimit = Math.max(1, Number(r['UsageLimit'] || 250));
@@ -74,7 +74,7 @@ export class AdminCouponsComponent {
       this.adminConfig.saveCoupon({
         id: `cpn-${Date.now()}-${count}`,
         code,
-        description: `${value}${discountType === 'percentage' ? '%' : '₹'} off`,
+        description: `${value}${discountType === 'Percentage' ? '%' : '₹'} off`,
         discountType,
         value,
         minOrderAmount,

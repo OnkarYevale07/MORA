@@ -207,7 +207,8 @@ export class ProductListComponent {
     return this.catalog.brands().find((b) => b.id === id)?.name ?? id;
   }
 
-  quickAdd(productId: string): void {
+  quickAdd(productId: string, event?: Event): void {
+    (event?.currentTarget as HTMLElement | null)?.blur();
     const product = this.products().find((p) => p.id === productId);
     const variant = product?.variants.find((v) => v.active && v.stock > 0);
     if (product && variant) {

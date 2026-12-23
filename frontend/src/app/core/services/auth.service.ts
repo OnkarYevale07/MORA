@@ -29,7 +29,7 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this._currentUser() !== null);
   readonly isAdmin = computed(() => {
     const role = this._currentUser()?.role;
-    return role === 'admin' || role === 'catalog_manager' || role === 'support';
+    return role === 'Admin' || role === 'CatalogManager' || role === 'Support';
   });
   readonly addresses = this._addresses.asReadonly();
 
@@ -113,12 +113,12 @@ export class AuthService {
   /**
    * Backwards-compatible helper for any demo/test callers.
    */
-  login(role: Exclude<UserRole, 'guest'> = 'customer', email?: string): void {
-    const defaultCreds: Record<Exclude<UserRole, 'guest'>, { email: string; password: string }> = {
-      admin: { email: 'admin@mora.store', password: 'Admin@123' },
-      catalog_manager: { email: 'catalog@mora.store', password: 'Catalog@123' },
-      support: { email: 'support@mora.store', password: 'Support@123' },
-      customer: { email: 'aarav.mehta@example.com', password: 'Customer@123' },
+  login(role: Exclude<UserRole, 'Guest'> = 'Customer', email?: string): void {
+    const defaultCreds: Record<Exclude<UserRole, 'Guest'>, { email: string; password: string }> = {
+      Admin: { email: 'admin@mora.store', password: 'Admin@123' },
+      CatalogManager: { email: 'catalog@mora.store', password: 'Catalog@123' },
+      Support: { email: 'support@mora.store', password: 'Support@123' },
+      Customer: { email: 'aarav.mehta@example.com', password: 'Customer@123' },
     };
     const creds = defaultCreds[role];
     this.loginWithPassword(email || creds.email, creds.password).subscribe();

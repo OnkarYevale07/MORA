@@ -144,7 +144,7 @@ export class OrderService {
 
   getReturnForOrder(orderNumber: string): ReturnRequest | undefined {
     return this._returns().find(
-      (r) => r.orderNumber === orderNumber && r.status !== 'rejected'
+      (r) => r.orderNumber === orderNumber && r.status !== 'Rejected'
     );
   }
 

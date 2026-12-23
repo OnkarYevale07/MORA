@@ -111,7 +111,7 @@
                     [class.scale-110]="current"
                     [class.shadow-md]="current"
                   >
-                    @if (current && o.status !== 'delivered') {
+                    @if (current && o.status !== 'Delivered') {
                       <span class="absolute inset-0 -z-10 animate-ping rounded-full bg-teal-500/30"></span>
                     }
                     <lucide-icon [img]="stage.icon" class="h-4 w-4" />
@@ -131,7 +131,7 @@
         </div>
       } @else {
         <div class="mt-6 flex items-center gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-xs text-red-800">
-          <lucide-icon [img]="o.status === 'cancelled' ? XCircle : RotateCcw" class="h-5 w-5 shrink-0" />
+          <lucide-icon [img]="o.status === 'Cancelled' ? XCircle : RotateCcw" class="h-5 w-5 shrink-0" />
           <span>
             This order is currently marked as <strong class="capitalize">{{ o.status }}</strong>. See the activity log below for details.
           </span>

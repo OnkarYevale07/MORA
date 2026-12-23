@@ -64,7 +64,7 @@
           <tr>
             <td class="px-5 py-3.5 font-semibold text-zinc-900">{{ c.code }}</td>
             <td class="px-5 py-3.5 tabular-nums">
-              {{ c.discountType === 'percentage' ? c.value + '%' : (c.value | inr) }}
+              {{ c.discountType === 'Percentage' ? c.value + '%' : (c.value | inr) }}
             </td>
             <td class="px-5 py-3.5 tabular-nums">{{ c.minOrderAmount | inr }}</td>
             <td class="px-5 py-3.5 tabular-nums">{{ c.usedCount }} / {{ c.usageLimit }}</td>

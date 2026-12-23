@@ -46,6 +46,6 @@ public sealed class SecurityTests
 
         var parsed = new JwtSecurityTokenHandler().ReadJwtToken(token);
         Assert.Equal(user.Id.ToString(), parsed.Subject);
-        Assert.Equal("catalog_manager", parsed.Claims.First(c => c.Type == ClaimTypes.Role).Value);
+        Assert.Equal("CatalogManager", parsed.Claims.First(c => c.Type == ClaimTypes.Role).Value);
     }
 }

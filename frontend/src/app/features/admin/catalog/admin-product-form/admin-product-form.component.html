@@ -10,7 +10,18 @@
 
   <form [formGroup]="form" (ngSubmit)="save()" class="space-y-6">
     <div class="rounded-xl border border-zinc-200 bg-white p-6 space-y-4">
-      <h2 class="text-sm font-semibold text-zinc-900">Basic Details</h2>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-semibold text-zinc-900">Basic Details</h2>
+        <button
+          type="button"
+          (click)="generateWithAi()"
+          [disabled]="generatingCopy()"
+          class="inline-flex items-center gap-1.5 rounded-md border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-medium text-teal-800 hover:bg-teal-100 disabled:opacity-50"
+        >
+          <lucide-icon [img]="Sparkles" class="h-3.5 w-3.5" />
+          {{ generatingCopy() ? 'Generating...' : 'Generate Copy with AI' }}
+        </button>
+      </div>
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label class="block text-xs font-medium text-zinc-700">Product Name <span class="text-red-600">*</span></label>

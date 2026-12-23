@@ -14,7 +14,7 @@ export interface CartItem {
   taxRatePercent: number;
 }
 
-export type DiscountType = 'percentage' | 'fixed';
+export type DiscountType = 'Percentage' | 'Fixed';
 
 export interface Coupon {
   id: string;

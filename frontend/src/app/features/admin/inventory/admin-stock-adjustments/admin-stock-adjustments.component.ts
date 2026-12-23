@@ -33,7 +33,7 @@ export class AdminStockAdjustmentsComponent {
 
   selectedSkuKey = this.skuOptions()[0]?.key ?? '';
   changeQty = 10;
-  reason: InventoryAdjustment['reason'] = 'restock';
+  reason: InventoryAdjustment['reason'] = 'Restock';
   notes = '';
   readonly page = signal(1);
   readonly pageSize = 10;

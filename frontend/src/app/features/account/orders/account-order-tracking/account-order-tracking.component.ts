@@ -65,31 +65,31 @@ export class AccountOrderTrackingComponent {
   readonly XCircle = XCircle;
 
   readonly stages: TrackingStage[] = [
-    { key: 'placed', label: 'Ordered', icon: ShoppingBag },
-    { key: 'confirmed', label: 'Confirmed', icon: CheckCircle2 },
-    { key: 'processing', label: 'Packed', icon: Package },
-    { key: 'shipped', label: 'Shipped', icon: Truck },
-    { key: 'delivered', label: 'Delivered', icon: PackageCheck },
+    { key: 'Placed', label: 'Ordered', icon: ShoppingBag },
+    { key: 'Confirmed', label: 'Confirmed', icon: CheckCircle2 },
+    { key: 'Processing', label: 'Packed', icon: Package },
+    { key: 'Shipped', label: 'Shipped', icon: Truck },
+    { key: 'Delivered', label: 'Delivered', icon: PackageCheck },
   ];
 
   readonly isExceptionStatus = computed(() => {
     const s = this.order()?.status;
-    return s === 'cancelled' || s === 'returned' || s === 'refunded';
+    return s === 'Cancelled' || s === 'Returned' || s === 'Refunded';
   });
 
   readonly currentStageIndex = computed(() => {
     const s = this.order()?.status;
     switch (s) {
-      case 'placed':
+      case 'Placed':
         return 0;
-      case 'confirmed':
+      case 'Confirmed':
         return 1;
-      case 'processing':
+      case 'Processing':
         return 2;
-      case 'shipped':
-      case 'out_for_delivery':
+      case 'Shipped':
+      case 'OutForDelivery':
         return 3;
-      case 'delivered':
+      case 'Delivered':
         return 4;
       default:
         return 0;
@@ -121,22 +121,22 @@ export class AccountOrderTrackingComponent {
 
   getStatusIcon(status: OrderStatus): any {
     switch (status) {
-      case 'placed':
+      case 'Placed':
         return ShoppingBag;
-      case 'confirmed':
+      case 'Confirmed':
         return CheckCircle2;
-      case 'processing':
+      case 'Processing':
         return Package;
-      case 'shipped':
+      case 'Shipped':
         return Truck;
-      case 'out_for_delivery':
+      case 'OutForDelivery':
         return MapPin;
-      case 'delivered':
+      case 'Delivered':
         return PackageCheck;
-      case 'cancelled':
+      case 'Cancelled':
         return XCircle;
-      case 'returned':
-      case 'refunded':
+      case 'Returned':
+      case 'Refunded':
         return RotateCcw;
       default:
         return CheckCircle2;

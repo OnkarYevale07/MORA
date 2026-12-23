@@ -1,16 +1,16 @@
 export type OrderStatus =
-  | 'placed'
-  | 'confirmed'
-  | 'processing'
-  | 'shipped'
-  | 'out_for_delivery'
-  | 'delivered'
-  | 'cancelled'
-  | 'returned'
-  | 'refunded';
+  | 'Placed'
+  | 'Confirmed'
+  | 'Processing'
+  | 'Shipped'
+  | 'OutForDelivery'
+  | 'Delivered'
+  | 'Cancelled'
+  | 'Returned'
+  | 'Refunded';
 
-export type PaymentMethod = 'upi' | 'card' | 'netbanking' | 'cod';
-export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
+export type PaymentMethod = 'Upi' | 'Card' | 'Netbanking' | 'Cod';
+export type PaymentStatus = 'Pending' | 'Paid' | 'Failed' | 'Refunded';
 
 export interface Address {
   id: string;
@@ -55,7 +55,7 @@ export interface Order {
   customerEmail: string;
   items: OrderItem[];
   shippingAddress: Address;
-  deliveryMethod: 'standard' | 'express';
+  deliveryMethod: 'Standard' | 'Express';
   deliveryEstimate: string;
   trackingNumber?: string;
   carrier?: string;
@@ -73,7 +73,7 @@ export interface Order {
   updatedAt: string;
 }
 
-export type ReturnStatus = 'requested' | 'approved' | 'pickup_scheduled' | 'received' | 'refunded' | 'rejected';
+export type ReturnStatus = 'Requested' | 'Approved' | 'PickupScheduled' | 'Received' | 'Refunded' | 'Rejected';
 
 export interface ReturnRequest {
   id: string;

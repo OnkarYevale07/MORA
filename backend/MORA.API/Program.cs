@@ -81,6 +81,7 @@ app.MapTaxRuleEndpoints();
 app.MapHomepageEndpoints();
 app.MapSupportEndpoints();
 app.MapAnalyticsEndpoints();
+app.MapAiEndpoints();
 
 if (!builder.Configuration.GetValue<bool>("SkipDbInit"))
 {

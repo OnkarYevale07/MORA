@@ -44,10 +44,34 @@
       <app-brand-loader size="md" label="Searching catalog..." />
     } @else {
       @if (activeQuery()) {
-        <p class="mb-4 text-sm text-zinc-600">
-          Showing <strong class="text-zinc-900 tabular-nums">{{ results().length }}</strong> results for
-          "<span class="font-medium text-zinc-900">{{ activeQuery() }}</span>"
-        </p>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm text-zinc-600">
+            Showing <strong class="text-zinc-900 tabular-nums">{{ results().length }}</strong> smart results for
+            "<span class="font-medium text-zinc-900">{{ activeQuery() }}</span>"
+          </p>
+          @if (intent(); as i) {
+            @if (i.maxPrice || i.minPrice || i.minRating || i.inStockOnly) {
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span class="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 font-medium text-teal-800 border border-teal-200">
+                  <lucide-icon [img]="Sparkles" class="h-3 w-3" />
+                  AI Filters:
+                </span>
+                @if (i.maxPrice) {
+                  <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-zinc-700">Under ₹{{ i.maxPrice }}</span>
+                }
+                @if (i.minPrice) {
+                  <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-zinc-700">Over ₹{{ i.minPrice }}</span>
+                }
+                @if (i.minRating) {
+                  <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-zinc-700">{{ i.minRating }}★+</span>
+                }
+                @if (i.inStockOnly) {
+                  <span class="rounded-full bg-zinc-100 px-2.5 py-0.5 text-zinc-700">In Stock</span>
+                }
+              </div>
+            }
+          }
+        </div>
       }
 
       @if (results().length === 0) {

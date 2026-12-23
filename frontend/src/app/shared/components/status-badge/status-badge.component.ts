@@ -8,20 +8,24 @@ import { Component, computed, input } from '@angular/core';
 export class StatusBadgeComponent {
   readonly status = input.required<string>();
 
-  readonly displayLabel = computed(() => this.status().replace(/_/g, ' '));
+  readonly displayLabel = computed(() =>
+    this.status()
+      .replace(/_/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+  );
 
   readonly tone = computed<'success' | 'warning' | 'danger' | 'info' | 'neutral'>(() => {
-    const s = this.status().toLowerCase();
-    if (['delivered', 'active', 'paid', 'published', 'approved', 'resolved', 'in_stock'].includes(s)) {
+    const s = this.status().toLowerCase().replace(/_/g, '');
+    if (['delivered', 'active', 'paid', 'published', 'approved', 'resolved', 'instock'].includes(s)) {
       return 'success';
     }
-    if (['placed', 'confirmed', 'processing', 'pending', 'requested', 'pickup_scheduled', 'draft', 'open'].includes(s)) {
+    if (['placed', 'confirmed', 'processing', 'pending', 'requested', 'pickupscheduled', 'draft', 'open'].includes(s)) {
       return 'warning';
     }
-    if (['cancelled', 'failed', 'rejected', 'suspended', 'out_of_stock', 'hidden', 'flagged'].includes(s)) {
+    if (['cancelled', 'failed', 'rejected', 'suspended', 'outofstock', 'hidden', 'flagged'].includes(s)) {
       return 'danger';
     }
-    if (['shipped', 'out_for_delivery', 'received', 'refunded'].includes(s)) {
+    if (['shipped', 'outfordelivery', 'received', 'refunded'].includes(s)) {
       return 'info';
     }
     return 'neutral';

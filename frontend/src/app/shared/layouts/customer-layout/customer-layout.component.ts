@@ -34,6 +34,7 @@ import { ThemeService } from '../../../core/services/theme.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { CategoryIconComponent } from '../../components/category-icon/category-icon.component';
+import { AiAssistantComponent } from '../../components/ai-assistant/ai-assistant.component';
 import { PolicyModalComponent } from '../../components/policy-modal/policy-modal.component';
 import { InrCurrencyPipe } from '../../pipes/inr-currency.pipe';
 import { CartDrawerComponent } from '../cart-drawer/cart-drawer.component';
@@ -51,6 +52,7 @@ import { CartDrawerComponent } from '../cart-drawer/cart-drawer.component';
     CartDrawerComponent,
     CategoryIconComponent,
     PolicyModalComponent,
+    AiAssistantComponent,
   ],
   templateUrl: './customer-layout.component.html',
 })

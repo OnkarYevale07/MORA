@@ -2,7 +2,7 @@ export interface Promotion {
   id: string;
   name: string;
   description: string;
-  discountType: 'percentage' | 'fixed' | 'free_shipping';
+  discountType: 'Percentage' | 'Fixed' | 'FreeShipping';
   value: number;
   targetCategory?: string;
   minSpend?: number;
@@ -21,7 +21,7 @@ export interface InventoryAdjustment {
   previousStock: number;
   change: number;
   newStock: number;
-  reason: 'restock' | 'sale' | 'damage' | 'audit' | 'return';
+  reason: 'Restock' | 'Sale' | 'Damage' | 'Audit' | 'Return';
   notes: string;
   performedBy: string;
   createdAt: string;
@@ -68,6 +68,6 @@ export interface SupportTicket {
   orderNumber?: string;
   subject: string;
   message: string;
-  status: 'open' | 'resolved';
+  status: 'Open' | 'Resolved';
   createdAt: string;
 }

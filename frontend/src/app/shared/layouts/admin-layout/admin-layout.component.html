@@ -94,7 +94,7 @@
         >
           <lucide-icon [img]="theme.isDark() ? Sun : Moon" class="h-4 w-4" />
         </button>
-        @if (auth.currentUser()?.role === 'admin' || auth.currentUser()?.role === 'catalog_manager') {
+        @if (auth.currentUser()?.role === 'Admin' || auth.currentUser()?.role === 'CatalogManager') {
           <a
             routerLink="/admin/products/new"
             class="hidden sm:inline-flex items-center rounded-md bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800"

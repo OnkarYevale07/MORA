@@ -44,6 +44,7 @@ export class ProductCardComponent {
   quickAdd(event: Event): void {
     event.preventDefault();
     event.stopPropagation();
+    (event.currentTarget as HTMLElement | null)?.blur();
     const variant = this.defaultAvailableVariant();
     if (variant) {
       this.cart.addToCart(this.product(), variant, 1, false);
