@@ -15,6 +15,10 @@ export class AccountReviewsComponent {
   private readonly auth = inject(AuthService);
   private readonly catalog = inject(CatalogService);
 
+  constructor() {
+    this.catalog.ensureAllReviewsLoaded();
+  }
+
   readonly myReviews = computed(() => {
     const uid = this.auth.currentUser()?.id ?? 'cust-1';
     return this.catalog.reviews().filter((r) => r.customerId === uid);

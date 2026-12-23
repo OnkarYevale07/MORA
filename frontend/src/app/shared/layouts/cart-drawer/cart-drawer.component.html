@@ -1,19 +1,27 @@
-@if (cart.drawerOpen()) {
-  <div class="fixed inset-0 z-[80] flex justify-end">
-    <!-- Backdrop -->
-    <div
-      class="fixed inset-0 bg-zinc-900/40 backdrop-blur-[1px]"
-      (click)="cart.closeDrawer()"
-      aria-hidden="true"
-    ></div>
+<div
+  class="fixed inset-0 z-[80] flex justify-end transition-[visibility] duration-300"
+  [class.pointer-events-none]="!cart.drawerOpen()"
+  [class.invisible]="!cart.drawerOpen()"
+  [attr.aria-hidden]="!cart.drawerOpen()"
+>
+  <!-- Backdrop -->
+  <div
+    class="fixed inset-0 bg-zinc-900/40 backdrop-blur-[1px] transition-opacity duration-300 ease-out"
+    [class.opacity-100]="cart.drawerOpen()"
+    [class.opacity-0]="!cart.drawerOpen()"
+    (click)="cart.closeDrawer()"
+    aria-hidden="true"
+  ></div>
 
-    <!-- Drawer panel -->
-    <aside
-      class="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-xl"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Shopping bag"
-    >
+  <!-- Drawer panel -->
+  <aside
+    class="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-xl transform transition-transform duration-300 ease-out"
+    [class.translate-x-0]="cart.drawerOpen()"
+    [class.translate-x-full]="!cart.drawerOpen()"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Shopping bag"
+  >
       <div class="flex items-center justify-between border-b border-zinc-200 px-5 py-4">
         <div class="flex items-center gap-2">
           <lucide-icon [img]="ShoppingBag" class="h-5 w-5 text-zinc-900" />
@@ -146,5 +154,4 @@
         </div>
       }
     </aside>
-  </div>
-}
+</div>

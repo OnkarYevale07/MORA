@@ -1,4 +1,5 @@
 import { DatePipe } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -18,13 +19,18 @@ import {
   FileText,
   SlidersHorizontal,
   Star,
+  Share2,
+  Tag,
+  ThumbsUp,
+  Copy,
 } from 'lucide-angular';
-import { ProductVariant } from '../../core/models/catalog.model';
+import { Product, ProductVariant } from '../../core/models/catalog.model';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { CatalogService } from '../../core/services/catalog.service';
 import { ToastService } from '../../core/services/toast.service';
 import { WishlistService } from '../../core/services/wishlist.service';
+import { BrandLoaderComponent } from '../../shared/components/brand-loader/brand-loader.component';
 import { BreadcrumbsComponent, BreadcrumbItem } from '../../shared/components/breadcrumbs/breadcrumbs.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { ProductCardComponent } from '../../shared/components/product-card/product-card.component';
@@ -38,6 +44,7 @@ import { InrCurrencyPipe } from '../../shared/pipes/inr-currency.pipe';
     FormsModule,
     DatePipe,
     LucideAngularModule,
+    BrandLoaderComponent,
     BreadcrumbsComponent,
     EmptyStateComponent,
     ProductCardComponent,
@@ -53,6 +60,7 @@ export class ProductDetailsComponent {
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly http = inject(HttpClient);
 
   readonly id = input.required<string>();
 
@@ -67,6 +75,8 @@ export class ProductDetailsComponent {
   readonly showReviewForm = signal(false);
   readonly hoverRating = signal(0);
   readonly pinDeliveryMsg = signal<string | null>(null);
+  readonly reviewStarFilter = signal<number | null>(null);
+  readonly helpfulVotedIds = signal<Set<string>>(new Set());
 
   pinCheckInput = '560038';
   newReviewRating = 5;
@@ -87,8 +97,14 @@ export class ProductDetailsComponent {
   readonly FileText = FileText;
   readonly SlidersHorizontal = SlidersHorizontal;
   readonly Star = Star;
+  readonly Share2 = Share2;
+  readonly Tag = Tag;
+  readonly ThumbsUp = ThumbsUp;
+  readonly Copy = Copy;
 
-  readonly product = computed(() => this.catalog.getProductByIdOrSlug(this.id()));
+  readonly product = signal<Product | undefined>(undefined);
+  readonly relatedProducts = signal<Product[]>([]);
+  readonly isLoading = signal(true);
 
   readonly galleryImages = computed(() => {
     const p = this.product();
@@ -119,13 +135,20 @@ export class ProductDetailsComponent {
     return p ? this.catalog.getReviewsForProduct(p.id) : [];
   });
 
-  readonly relatedProducts = computed(() => {
-    const p = this.product();
-    if (!p) return [];
-    return this.catalog
-      .activeProducts()
-      .filter((item) => item.id !== p.id && item.categorySlug === p.categorySlug)
-      .slice(0, 4);
+  readonly ratingBreakdown = computed(() => {
+    const list = this.reviews();
+    const total = list.length;
+    return [5, 4, 3, 2, 1].map((stars) => {
+      const count = list.filter((r) => Math.round(r.rating) === stars).length;
+      const percent = total > 0 ? Math.round((count / total) * 100) : 0;
+      return { stars, count, percent };
+    });
+  });
+
+  readonly filteredReviews = computed(() => {
+    const star = this.reviewStarFilter();
+    const list = this.reviews();
+    return star === null ? list : list.filter((r) => Math.round(r.rating) === star);
   });
 
   readonly breadcrumbs = computed<BreadcrumbItem[]>(() => {
@@ -139,18 +162,52 @@ export class ProductDetailsComponent {
   });
 
   constructor() {
-    effect(() => {
-      const p = this.product();
-      if (p) {
-        untracked(() => {
+    effect((onCleanup) => {
+      const idOrSlug = this.id();
+      if (!idOrSlug) {
+        this.product.set(undefined);
+        this.relatedProducts.set([]);
+        this.isLoading.set(false);
+        return;
+      }
+
+      untracked(() => {
+        this.isLoading.set(true);
+        this.product.set(undefined);
+        this.relatedProducts.set([]);
+      });
+
+      let relatedSub: { unsubscribe(): void } | undefined;
+      const productSub = this.catalog.fetchProductByIdOrSlug(idOrSlug).subscribe({
+        next: (p) => {
+          this.product.set(p);
+          this.isLoading.set(false);
           this.selectedImageIdx.set(0);
           this.zoomed.set(false);
           this.quantity.set(1);
           const firstAvailable = p.variants.find((v) => v.active && v.stock > 0) ?? p.variants[0];
           this.selectedVariant.set(firstAvailable);
           this.catalog.recordProductView(p.id);
-        });
-      }
+
+          relatedSub = this.catalog
+            .fetchProductsPage({ categorySlug: p.categorySlug, page: 1, pageSize: 5 })
+            .subscribe({
+              next: (res) => {
+                this.relatedProducts.set(res.items.filter((item) => item.id !== p.id).slice(0, 4));
+              },
+            });
+        },
+        error: () => {
+          this.product.set(undefined);
+          this.relatedProducts.set([]);
+          this.isLoading.set(false);
+        },
+      });
+
+      onCleanup(() => {
+        productSub.unsubscribe();
+        relatedSub?.unsubscribe();
+      });
     });
   }
 
@@ -189,15 +246,14 @@ export class ProductDetailsComponent {
     const p = this.product();
     const v = this.selectedVariant();
     if (p && v) {
-      this.cart.addToCart(p, v, this.quantity(), true);
+      this.cart.addToCart(p, v, this.quantity(), false);
     }
   }
 
   buyNow(): void {
     const p = this.product();
     const v = this.selectedVariant();
-    if (p && v) {
-      this.cart.addToCart(p, v, this.quantity(), false);
+    if (p && v && this.cart.addToCart(p, v, this.quantity(), false)) {
       this.router.navigate(['/checkout']);
     }
   }
@@ -209,7 +265,52 @@ export class ProductDetailsComponent {
       return;
     }
     const est = this.product()?.deliveryEstimate ?? '2–4 business days';
-    this.pinDeliveryMsg.set(`Delivery available to ${clean} — Estimated ${est}. Cash on Delivery available.`);
+    this.http
+      .get<{ pin: string; city: string; state?: string }>(`/api/v1/shipping-zones/pincode/${clean}`)
+      .subscribe({
+        next: (res) => {
+          const location = res.state ? `${res.city}, ${res.state}` : res.city;
+          this.pinDeliveryMsg.set(
+            `Delivery to ${location} (${clean}) — Estimated ${est}. Cash on Delivery available.`
+          );
+        },
+        error: () => {
+          this.pinDeliveryMsg.set(
+            `Delivery available to ${clean} — Estimated ${est}. Cash on Delivery available.`
+          );
+        },
+      });
+  }
+
+  shareProduct(): void {
+    const p = this.product();
+    if (!p) return;
+    const url = typeof window !== 'undefined' ? window.location.href : '';
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      navigator.share({ title: p.name, text: p.shortDescription, url }).catch(() => {});
+      return;
+    }
+    if (typeof navigator !== 'undefined' && navigator.clipboard && url) {
+      navigator.clipboard.writeText(url).then(() => {
+        this.toast.success('Link copied', 'Product link copied to clipboard.');
+      });
+    }
+  }
+
+  copyCoupon(code: string): void {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(code).then(() => {
+        this.toast.success('Coupon copied', `Use code ${code} at checkout.`);
+      });
+    }
+  }
+
+  markHelpful(reviewId: string): void {
+    const voted = this.helpfulVotedIds();
+    if (voted.has(reviewId)) return;
+    this.helpfulVotedIds.set(new Set([...voted, reviewId]));
+    this.catalog.markReviewHelpful(reviewId);
+    this.toast.success('Thanks for your feedback');
   }
 
   submitReview(): void {

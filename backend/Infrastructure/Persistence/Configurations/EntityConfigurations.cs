@@ -33,6 +33,7 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
     {
         builder.HasKey(u => u.Id);
         builder.HasIndex(u => u.Email).IsUnique();
+        builder.HasIndex(u => new { u.Role, u.Status });
         builder.Property(u => u.FullName).HasMaxLength(150).IsRequired();
         builder.Property(u => u.Email).HasMaxLength(256).IsRequired();
         builder.Property(u => u.Phone).HasMaxLength(32).IsRequired();
@@ -51,6 +52,8 @@ public sealed class RefreshTokenConfiguration : IEntityTypeConfiguration<Refresh
     {
         builder.HasKey(t => t.Id);
         builder.HasIndex(t => t.Token).IsUnique();
+        builder.HasIndex(t => t.UserId);
+        builder.HasIndex(t => t.ExpiresAtUtc);
         builder.Property(t => t.Token).HasMaxLength(256).IsRequired();
         builder.Property(t => t.ReplacedByToken).HasMaxLength(256);
         builder.Property(t => t.CreatedByIp).HasMaxLength(64);
@@ -62,6 +65,7 @@ public sealed class AddressConfiguration : IEntityTypeConfiguration<Address>
     public void Configure(EntityTypeBuilder<Address> builder)
     {
         builder.HasKey(a => a.Id);
+        builder.HasIndex(a => new { a.UserId, a.IsDefault });
         builder.Property(a => a.Label).HasMaxLength(64).IsRequired();
         builder.Property(a => a.FullName).HasMaxLength(150).IsRequired();
         builder.Property(a => a.Phone).HasMaxLength(32).IsRequired();
@@ -92,6 +96,8 @@ public sealed class CategoryConfiguration : IEntityTypeConfiguration<Category>
     {
         builder.HasKey(c => c.Id);
         builder.HasIndex(c => c.Slug).IsUnique();
+        builder.HasIndex(c => c.ParentId);
+        builder.HasIndex(c => c.Featured);
         builder.Property(c => c.Name).HasMaxLength(120).IsRequired();
         builder.Property(c => c.Slug).HasMaxLength(140).IsRequired();
         builder.Property(c => c.Icon).HasMaxLength(64);
@@ -107,6 +113,7 @@ public sealed class BrandConfiguration : IEntityTypeConfiguration<Brand>
     {
         builder.HasKey(b => b.Id);
         builder.HasIndex(b => b.Slug).IsUnique();
+        builder.HasIndex(b => b.Active);
         builder.Property(b => b.Name).HasMaxLength(120).IsRequired();
         builder.Property(b => b.Slug).HasMaxLength(140).IsRequired();
         builder.Property(b => b.Description).HasMaxLength(500);
@@ -118,9 +125,19 @@ public sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
     public void Configure(EntityTypeBuilder<Product> builder)
     {
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_Products_Price_NonNegative", "\"Price\" >= 0");
+            t.HasCheckConstraint("CK_Products_Stock_NonNegative", "\"Stock\" >= 0");
+        });
         builder.HasKey(p => p.Id);
         builder.HasIndex(p => p.Slug).IsUnique();
         builder.HasIndex(p => p.Sku).IsUnique();
+        builder.HasIndex(p => p.CategoryId);
+        builder.HasIndex(p => p.BrandId);
+        builder.HasIndex(p => new { p.Status, p.Featured, p.ReviewCount });
+        builder.HasIndex(p => new { p.Status, p.CategoryId, p.Price });
+        builder.HasIndex(p => new { p.Status, p.CreatedAt });
         builder.Property(p => p.Name).HasMaxLength(200).IsRequired();
         builder.Property(p => p.Slug).HasMaxLength(220).IsRequired();
         builder.Property(p => p.Sku).HasMaxLength(64).IsRequired();
@@ -142,8 +159,15 @@ public sealed class ProductVariantConfiguration : IEntityTypeConfiguration<Produ
 {
     public void Configure(EntityTypeBuilder<ProductVariant> builder)
     {
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_ProductVariants_Stock_NonNegative", "\"Stock\" >= 0");
+            t.HasCheckConstraint("CK_ProductVariants_Price_NonNegative", "\"Price\" >= 0");
+        });
         builder.HasKey(v => v.Id);
         builder.HasIndex(v => v.Sku).IsUnique();
+        builder.HasIndex(v => new { v.ProductId, v.Active });
+        builder.Property(v => v.ConcurrencyStamp).IsConcurrencyToken();
         builder.Property(v => v.Sku).HasMaxLength(64).IsRequired();
         builder.Property(v => v.Name).HasMaxLength(150).IsRequired();
         builder.Property(v => v.Price).HasPrecision(18, 2);
@@ -179,8 +203,15 @@ public sealed class CouponConfiguration : IEntityTypeConfiguration<Coupon>
 {
     public void Configure(EntityTypeBuilder<Coupon> builder)
     {
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_Coupons_UsedCount_NonNegative", "\"UsedCount\" >= 0");
+            t.HasCheckConstraint("CK_Coupons_UsedCount_Lte_UsageLimit", "\"UsedCount\" <= \"UsageLimit\"");
+        });
         builder.HasKey(c => c.Id);
         builder.HasIndex(c => c.Code).IsUnique();
+        builder.HasIndex(c => new { c.Active, c.ValidUntilUtc });
+        builder.Property(c => c.ConcurrencyStamp).IsConcurrencyToken();
         builder.Property(c => c.Code).HasMaxLength(50).IsRequired();
         builder.Property(c => c.Value).HasPrecision(18, 2);
         builder.Property(c => c.MinOrderAmount).HasPrecision(18, 2);
@@ -193,6 +224,7 @@ public sealed class PromotionConfiguration : IEntityTypeConfiguration<Promotion>
     public void Configure(EntityTypeBuilder<Promotion> builder)
     {
         builder.HasKey(p => p.Id);
+        builder.HasIndex(p => new { p.Active, p.StartsAtUtc, p.EndsAtUtc });
         builder.Property(p => p.Name).HasMaxLength(150).IsRequired();
         builder.Property(p => p.Value).HasPrecision(18, 2);
         builder.Property(p => p.MinSpend).HasPrecision(18, 2);
@@ -203,8 +235,15 @@ public sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 {
     public void Configure(EntityTypeBuilder<Order> builder)
     {
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_Orders_Total_NonNegative", "\"Total\" >= 0");
+        });
         builder.HasKey(o => o.Id);
         builder.HasIndex(o => o.OrderNumber).IsUnique();
+        builder.HasIndex(o => new { o.CustomerId, o.CreatedAt });
+        builder.HasIndex(o => o.Status);
+        builder.HasIndex(o => o.CreatedAt);
         builder.Property(o => o.OrderNumber).HasMaxLength(40).IsRequired();
         builder.Property(o => o.Subtotal).HasPrecision(18, 2);
         builder.Property(o => o.DiscountAmount).HasPrecision(18, 2);
@@ -232,9 +271,24 @@ public sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
 {
     public void Configure(EntityTypeBuilder<OrderItem> builder)
     {
+        builder.ToTable(t =>
+        {
+            t.HasCheckConstraint("CK_OrderItems_Quantity_Positive", "\"Quantity\" > 0");
+            t.HasCheckConstraint("CK_OrderItems_UnitPrice_NonNegative", "\"UnitPrice\" >= 0");
+            t.HasCheckConstraint("CK_OrderItems_LineTotal_NonNegative", "\"LineTotal\" >= 0");
+        });
         builder.HasKey(i => i.Id);
+        builder.HasIndex(i => i.OrderId);
+        builder.HasIndex(i => i.ProductId);
+        builder.HasIndex(i => i.VariantId);
+        builder.Property(i => i.Sku).HasMaxLength(64).IsRequired();
+        builder.Property(i => i.Name).HasMaxLength(200).IsRequired();
+        builder.Property(i => i.BrandName).HasMaxLength(120);
+        builder.Property(i => i.VariantLabel).HasMaxLength(150);
         builder.Property(i => i.UnitPrice).HasPrecision(18, 2);
         builder.Property(i => i.LineTotal).HasPrecision(18, 2);
+        builder.HasOne<Product>().WithMany().HasForeignKey(i => i.ProductId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<ProductVariant>().WithMany().HasForeignKey(i => i.VariantId).OnDelete(DeleteBehavior.Restrict);
     }
 }
 
@@ -244,6 +298,9 @@ public sealed class ReturnRequestConfiguration : IEntityTypeConfiguration<Return
     {
         builder.HasKey(r => r.Id);
         builder.HasIndex(r => r.ReturnNumber).IsUnique();
+        builder.HasIndex(r => r.OrderId);
+        builder.HasIndex(r => new { r.CustomerId, r.CreatedAt });
+        builder.HasIndex(r => r.Status);
         builder.Property(r => r.ReturnNumber).HasMaxLength(40).IsRequired();
         builder.Property(r => r.RefundAmount).HasPrecision(18, 2);
         builder.HasOne(r => r.Order).WithMany().HasForeignKey(r => r.OrderId).OnDelete(DeleteBehavior.Cascade);
@@ -255,6 +312,8 @@ public sealed class ReviewConfiguration : IEntityTypeConfiguration<Review>
     public void Configure(EntityTypeBuilder<Review> builder)
     {
         builder.HasKey(r => r.Id);
+        builder.HasIndex(r => new { r.ProductId, r.Status, r.CreatedAt });
+        builder.HasIndex(r => r.CustomerId);
         builder.HasOne(r => r.Product).WithMany(p => p.Reviews).HasForeignKey(r => r.ProductId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne(r => r.Customer).WithMany(u => u.Reviews).HasForeignKey(r => r.CustomerId).OnDelete(DeleteBehavior.Cascade);
     }
@@ -276,6 +335,58 @@ public sealed class TaxRuleConfiguration : IEntityTypeConfiguration<TaxRule>
     public void Configure(EntityTypeBuilder<TaxRule> builder)
     {
         builder.HasKey(t => t.Id);
+        builder.HasIndex(t => new { t.HsnCode, t.Active });
         builder.Property(t => t.RatePercent).HasPrecision(5, 2);
+    }
+}
+
+public sealed class InventoryAdjustmentConfiguration : IEntityTypeConfiguration<InventoryAdjustment>
+{
+    public void Configure(EntityTypeBuilder<InventoryAdjustment> builder)
+    {
+        builder.HasKey(a => a.Id);
+        builder.HasIndex(a => new { a.ProductId, a.VariantId, a.CreatedAt });
+        builder.HasIndex(a => a.CreatedAt);
+        builder.Property(a => a.Sku).HasMaxLength(64).IsRequired();
+        builder.Property(a => a.ProductName).HasMaxLength(200).IsRequired();
+        builder.Property(a => a.VariantLabel).HasMaxLength(150);
+        builder.Property(a => a.Notes).HasMaxLength(500);
+        builder.Property(a => a.PerformedBy).HasMaxLength(256);
+        builder.HasOne<Product>().WithMany().HasForeignKey(a => a.ProductId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<ProductVariant>().WithMany().HasForeignKey(a => a.VariantId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+public sealed class ShipmentEventConfiguration : IEntityTypeConfiguration<ShipmentEvent>
+{
+    public void Configure(EntityTypeBuilder<ShipmentEvent> builder)
+    {
+        builder.HasKey(s => s.Id);
+        builder.HasIndex(s => new { s.OrderId, s.TimestampUtc });
+        builder.Property(s => s.Title).HasMaxLength(150).IsRequired();
+        builder.Property(s => s.Description).HasMaxLength(500);
+        builder.Property(s => s.Location).HasMaxLength(150);
+    }
+}
+
+public sealed class SupportTicketConfiguration : IEntityTypeConfiguration<SupportTicket>
+{
+    public void Configure(EntityTypeBuilder<SupportTicket> builder)
+    {
+        builder.HasKey(t => t.Id);
+        builder.HasIndex(t => new { t.Status, t.CreatedAt });
+        builder.Property(t => t.Email).HasMaxLength(256).IsRequired();
+        builder.Property(t => t.Subject).HasMaxLength(200).IsRequired();
+    }
+}
+
+public sealed class HomepageContentConfiguration : IEntityTypeConfiguration<HomepageContent>
+{
+    public void Configure(EntityTypeBuilder<HomepageContent> builder)
+    {
+        builder.HasKey(h => h.Id);
+        builder.Property(h => h.HeroTitle).HasMaxLength(200);
+        builder.Property(h => h.HeroCtaLabel).HasMaxLength(64);
+        builder.Property(h => h.HeroCtaLink).HasMaxLength(256);
     }
 }

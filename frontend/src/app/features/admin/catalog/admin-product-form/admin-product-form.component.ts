@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { LucideAngularModule, Upload, X, Plus } from 'lucide-angular';
@@ -23,7 +23,7 @@ export class AdminProductFormComponent {
   readonly Plus = Plus;
 
   readonly id = input<string | undefined>(undefined);
-  readonly existing = computed(() => (this.id() ? this.catalog.getProductByIdOrSlug(this.id()!) : undefined));
+  readonly existing = signal<Product | undefined>(undefined);
   readonly isEdit = computed(() => Boolean(this.existing()));
 
   readonly form = this.fb.group({
@@ -46,6 +46,22 @@ export class AdminProductFormComponent {
   }
 
   constructor() {
+    this.catalog.ensureCategoriesLoaded();
+    this.catalog.ensureBrandsLoaded();
+
+    effect((onCleanup) => {
+      const productId = this.id();
+      if (!productId) {
+        this.existing.set(undefined);
+        return;
+      }
+      const sub = this.catalog.fetchProductByIdOrSlug(productId).subscribe({
+        next: (p) => this.existing.set(p),
+        error: () => this.existing.set(undefined),
+      });
+      onCleanup(() => sub.unsubscribe());
+    });
+
     effect(() => {
       const p = this.existing();
       if (p) {

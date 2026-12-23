@@ -1,34 +1,38 @@
-<div class="space-y-6">
-  <div class="flex flex-wrap items-center justify-between gap-4">
+<div class="flex-1 min-h-0 flex flex-col gap-5 lg:overflow-hidden">
+  <div class="shrink-0 flex flex-wrap items-center justify-between gap-4">
     <div>
       <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Inventory Management</h1>
       <p class="mt-1 text-xs text-zinc-500">Monitor stock levels by SKU and perform quick restock adjustments.</p>
     </div>
-    <a
-      routerLink="/admin/inventory/adjustments"
-      class="rounded-md bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800"
-    >
-      Stock Adjustment Log →
-    </a>
+    <div class="flex flex-wrap items-center gap-2">
+      <app-data-import-export [allowImport]="false" (exportClick)="exportCsv()" />
+      <a
+        routerLink="/admin/inventory/adjustments"
+        class="rounded-md bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800"
+      >
+        Stock Adjustment Log →
+      </a>
+    </div>
   </div>
 
-  <div class="flex flex-wrap gap-3 rounded-lg border border-zinc-200 bg-white p-4">
+  <div class="shrink-0 flex flex-wrap gap-3 rounded-lg border border-zinc-200 bg-white p-4">
     <input
       type="search"
       [(ngModel)]="search"
+      (ngModelChange)="page.set(1)"
       placeholder="Filter by SKU or product..."
       class="flex-1 min-w-[200px] rounded-md border border-zinc-300 px-3 py-1.5 text-sm"
     />
     <label class="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-zinc-700">
-      <app-toggle-switch [(ngModel)]="lowStockOnly" size="sm" ariaLabel="Low stock / Out of stock only" />
+      <app-toggle-switch [(ngModel)]="lowStockOnly" (ngModelChange)="page.set(1)" size="sm" ariaLabel="Low stock / Out of stock only" />
       Low stock / Out of stock only
     </label>
   </div>
 
-  <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white">
-    <div class="overflow-x-auto">
+  <div class="flex-1 min-h-0 flex flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white">
+    <div class="flex-1 min-h-0 overflow-auto">
       <table class="w-full text-left text-sm">
-        <thead class="border-b border-zinc-200 bg-zinc-50 text-xs uppercase text-zinc-500">
+        <thead class="sticky top-0 z-10 border-b border-zinc-200 bg-zinc-50 text-xs uppercase text-zinc-500">
           <tr>
             <th class="px-5 py-3 font-medium">SKU</th>
             <th class="px-5 py-3 font-medium">Product & Variant</th>
@@ -38,7 +42,7 @@
           </tr>
         </thead>
         <tbody class="divide-y divide-zinc-100">
-          @for (item of filtered(); track item.variantId) {
+          @for (item of paginated(); track item.variantId) {
             <tr class="hover:bg-zinc-50">
               <td class="px-5 py-3 text-xs font-medium tabular-nums">{{ item.sku }}</td>
               <td class="px-5 py-3">
@@ -88,6 +92,9 @@
           }
         </tbody>
       </table>
+    </div>
+    <div class="shrink-0 border-t border-zinc-100 px-5 pb-4">
+      <app-pagination [currentPage]="page()" [pageSize]="pageSize" [totalItems]="filtered().length" (pageChange)="page.set($event)" />
     </div>
   </div>
 </div>

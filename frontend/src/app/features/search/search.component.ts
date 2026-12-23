@@ -1,7 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LucideAngularModule, Search } from 'lucide-angular';
+import { Product } from '../../core/models/catalog.model';
 import { CatalogService } from '../../core/services/catalog.service';
 import { BrandLoaderComponent } from '../../shared/components/brand-loader/brand-loader.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
@@ -20,20 +22,37 @@ export class SearchComponent {
 
   queryInput = '';
   readonly activeQuery = signal('');
-  readonly isLoading = signal(true);
+  readonly isLoading = signal(false);
+  readonly results = signal<Product[]>([]);
   readonly Search = Search;
 
-  readonly results = computed(() =>
-    this.catalog.filterProducts({ query: this.activeQuery() })
-  );
-
   constructor() {
-    this.route.queryParamMap.subscribe((params) => {
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const q = params.get('q') ?? '';
       this.queryInput = q;
       this.activeQuery.set(q);
-      this.isLoading.set(true);
-      setTimeout(() => this.isLoading.set(false), 300);
+    });
+
+    effect((onCleanup) => {
+      const q = this.activeQuery().trim();
+      if (!q) {
+        this.results.set([]);
+        this.isLoading.set(false);
+        return;
+      }
+
+      untracked(() => this.isLoading.set(true));
+      const sub = this.catalog.fetchProductsPage({ query: q, page: 1, pageSize: 24 }).subscribe({
+        next: (res) => {
+          this.results.set(res.items);
+          this.isLoading.set(false);
+        },
+        error: () => {
+          this.results.set([]);
+          this.isLoading.set(false);
+        },
+      });
+      onCleanup(() => sub.unsubscribe());
     });
   }
 

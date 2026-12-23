@@ -11,7 +11,12 @@ public static class RefreshTokenEndpoint
         {
             var token = body?.RefreshToken ?? http.Request.Cookies[AuthCookieHelper.RefreshCookieName] ?? string.Empty;
             var result = await sender.Send(new RefreshTokenCommand(token), ct);
-            AuthCookieHelper.SetRefreshCookie(http, result.RefreshToken, result.RefreshTokenExpiresAtUtc);
+            AuthCookieHelper.SetAuthCookies(
+                http,
+                result.AccessToken,
+                result.ExpiresAtUtc,
+                result.RefreshToken,
+                result.RefreshTokenExpiresAtUtc);
             return Results.Ok(result.ToAuthResponse());
         })
         .WithSummary("Refresh access token using HttpOnly cookie or body token")

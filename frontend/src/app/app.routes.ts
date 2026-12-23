@@ -36,20 +36,24 @@ export const routes: Routes = [
       },
       {
         path: 'wishlist',
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./features/wishlist/wishlist.component').then((m) => m.WishlistComponent),
       },
       {
         path: 'cart',
+        canActivate: [authGuard],
         loadComponent: () => import('./features/cart/cart.component').then((m) => m.CartComponent),
       },
       {
         path: 'checkout',
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent),
       },
       {
         path: 'order-confirmation/:orderNumber',
+        canActivate: [authGuard],
         loadComponent: () =>
           import('./features/checkout/order-confirmation/order-confirmation.component').then(
             (m) => m.OrderConfirmationComponent

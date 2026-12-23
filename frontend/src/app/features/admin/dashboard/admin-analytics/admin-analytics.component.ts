@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { LucideAngularModule, TrendingUp, BarChart3, Percent, ShoppingCart, Award } from 'lucide-angular';
 import { CatalogService } from '../../../../core/services/catalog.service';
 import { OrderService } from '../../../../core/services/order.service';
@@ -11,9 +11,14 @@ import { InrCurrencyPipe } from '../../../../shared/pipes/inr-currency.pipe';
   imports: [LucideAngularModule, StarRatingComponent, InrCurrencyPipe],
   templateUrl: './admin-analytics.component.html',
 })
-export class AdminAnalyticsComponent {
+export class AdminAnalyticsComponent implements OnInit {
   private readonly catalog = inject(CatalogService);
   readonly orderService = inject(OrderService);
+
+  ngOnInit(): void {
+    this.catalog.ensureProductsLoaded(true);
+    this.orderService.loadOrders(true);
+  }
 
   readonly TrendingUp = TrendingUp;
   readonly BarChart3 = BarChart3;

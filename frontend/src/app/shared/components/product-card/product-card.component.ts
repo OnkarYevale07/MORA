@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideAngularModule, Heart, ShoppingBag, Star, Truck, Tag } from 'lucide-angular';
 import { Product } from '../../../core/models/catalog.model';
+import { AuthService } from '../../../core/services/auth.service';
 import { CartService } from '../../../core/services/cart.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { InrCurrencyPipe } from '../../pipes/inr-currency.pipe';
@@ -11,10 +12,12 @@ import { InrCurrencyPipe } from '../../pipes/inr-currency.pipe';
   standalone: true,
   imports: [RouterLink, LucideAngularModule, InrCurrencyPipe],
   templateUrl: './product-card.component.html',
+  host: { class: 'block h-full' },
 })
 export class ProductCardComponent {
   private readonly cart = inject(CartService);
   private readonly wishlist = inject(WishlistService);
+  readonly auth = inject(AuthService);
 
   readonly product = input.required<Product>();
 
@@ -43,7 +46,7 @@ export class ProductCardComponent {
     event.stopPropagation();
     const variant = this.defaultAvailableVariant();
     if (variant) {
-      this.cart.addToCart(this.product(), variant, 1, true);
+      this.cart.addToCart(this.product(), variant, 1, false);
     }
   }
 }

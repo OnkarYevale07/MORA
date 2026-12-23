@@ -29,7 +29,13 @@ builder.Services
 
 var app = builder.Build();
 
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
 app.UseExceptionHandler();
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseHttpsRedirection();
 app.UseCors(ServiceCollectionExtensions.FrontendCorsPolicy);
 app.UseAuthentication();
@@ -85,6 +91,7 @@ if (!builder.Configuration.GetValue<bool>("SkipDbInit"))
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
         var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
         await db.Database.EnsureCreatedAsync();
+        await DatabaseSchemaUpgrade.EnsureUpToDateAsync(db);
         await DatabaseSeeder.SeedAsync(db, hasher, logger);
     }
     catch (Exception ex)

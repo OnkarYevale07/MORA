@@ -7,6 +7,7 @@ public static class CustomerEndpoints
         app.MapGroup("/api/v1/customers")
             .WithTags("Customers")
             .MapGetCustomersEndpoint()
+            .MapImportCustomersEndpoint()
             .MapToggleCustomerStatusEndpoint();
 
         return app;

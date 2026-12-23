@@ -10,7 +10,12 @@ public static class RegisterEndpoint
         group.MapPost("/register", async (RegisterRequest request, ISender sender, HttpContext http, CancellationToken ct) =>
         {
             var result = await sender.Send(request.ToCommand(), ct);
-            AuthCookieHelper.SetRefreshCookie(http, result.RefreshToken, result.RefreshTokenExpiresAtUtc);
+            AuthCookieHelper.SetAuthCookies(
+                http,
+                result.AccessToken,
+                result.ExpiresAtUtc,
+                result.RefreshToken,
+                result.RefreshTokenExpiresAtUtc);
             return Results.Created("/api/v1/auth/me", result.ToAuthResponse());
         })
         .WithSummary("Register a new customer account")

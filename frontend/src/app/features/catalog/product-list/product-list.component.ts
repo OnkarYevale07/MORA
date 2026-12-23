@@ -22,7 +22,7 @@ import {
   Check,
   ShoppingBag,
 } from 'lucide-angular';
-import { ProductSortOption } from '../../../core/models/catalog.model';
+import { Product, ProductSortOption } from '../../../core/models/catalog.model';
 import { CartService } from '../../../core/services/cart.service';
 import { CatalogService } from '../../../core/services/catalog.service';
 import { BreadcrumbsComponent, BreadcrumbItem } from '../../../shared/components/breadcrumbs/breadcrumbs.component';
@@ -65,11 +65,13 @@ export class ProductListComponent {
   readonly selectedBrands = signal<string[]>([]);
   readonly maxPrice = signal<number | undefined>(undefined);
   readonly minRating = signal<number | undefined>(undefined);
+  readonly minDiscount = signal<number | undefined>(undefined);
   readonly inStockOnly = signal(false);
   readonly sort = signal<ProductSortOption>('relevance');
   readonly page = signal(1);
-  readonly pageSize = 9;
+  readonly pageSize = 24;
   readonly priceCaps = [2000, 5000, 15000, 30000];
+  readonly discountOptions = [10, 20, 30];
 
   readonly SlidersHorizontal = SlidersHorizontal;
   readonly X = X;
@@ -121,40 +123,33 @@ export class ProductListComponent {
     return crumbs;
   });
 
-  readonly filteredProducts = computed(() =>
-    this.catalog.filterProducts({
-      categorySlug: this.activeCategorySlug(),
-      brandIds: this.selectedBrands(),
-      maxPrice: this.maxPrice(),
-      minRating: this.minRating(),
-      inStockOnly: this.inStockOnly(),
-      sort: this.sort(),
-    })
-  );
-
-  readonly paginatedProducts = computed(() => {
-    const start = (this.page() - 1) * this.pageSize;
-    return this.filteredProducts().slice(start, start + this.pageSize);
-  });
+  readonly products = signal<Product[]>([]);
+  readonly totalCount = signal(0);
 
   readonly hasActiveFilters = computed(
     () =>
       this.selectedBrands().length > 0 ||
       this.maxPrice() !== undefined ||
       this.minRating() !== undefined ||
+      this.minDiscount() !== undefined ||
       this.inStockOnly()
   );
 
   constructor() {
+    this.catalog.ensureCategoriesLoaded();
+    this.catalog.ensureBrandsLoaded();
+
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const sortParam = params.get('sort') as ProductSortOption | null;
-      if (sortParam) this.sort.set(sortParam);
+      this.sort.set(sortParam ?? 'relevance');
       const brands = params.get('brands');
       this.selectedBrands.set(brands ? brands.split(',').filter(Boolean) : []);
       const maxP = params.get('maxPrice');
       this.maxPrice.set(maxP ? Number(maxP) : undefined);
       const minR = params.get('minRating');
       this.minRating.set(minR ? Number(minR) : undefined);
+      const minD = params.get('minDiscount');
+      this.minDiscount.set(minD ? Number(minD) : undefined);
       this.inStockOnly.set(params.get('inStock') === 'true');
       const p = params.get('page');
       this.page.set(p ? Math.max(1, Number(p)) : 1);
@@ -164,14 +159,48 @@ export class ProductListComponent {
       this.slug();
       untracked(() => {
         this.page.set(1);
-        this.triggerListLoad();
       });
     });
-  }
 
-  private triggerListLoad(): void {
-    this.isLoading.set(true);
-    setTimeout(() => this.isLoading.set(false), 320);
+    effect((onCleanup) => {
+      const categorySlug = this.activeCategorySlug();
+      const brandIds = this.selectedBrands();
+      const maxPrice = this.maxPrice();
+      const minRating = this.minRating();
+      const minDiscount = this.minDiscount();
+      const inStockOnly = this.inStockOnly();
+      const sort = this.sort();
+      const page = this.page();
+
+      untracked(() => this.isLoading.set(true));
+
+      const sub = this.catalog
+        .fetchProductsPage({
+          categorySlug,
+          brandIds,
+          maxPrice,
+          minRating,
+          minDiscount,
+          inStockOnly,
+          sort,
+          page,
+          pageSize: this.pageSize,
+        })
+        .subscribe({
+          next: (res) => {
+            this.products.set(res.items);
+            this.totalCount.set(res.totalCount);
+            this.isLoading.set(false);
+          },
+          error: () => {
+            this.products.set([]);
+            this.totalCount.set(0);
+            this.isLoading.set(false);
+          },
+        });
+
+      onCleanup(() => sub.unsubscribe());
+    });
   }
 
   getBrandName(id: string): string {
@@ -179,10 +208,10 @@ export class ProductListComponent {
   }
 
   quickAdd(productId: string): void {
-    const product = this.catalog.getProductByIdOrSlug(productId);
+    const product = this.products().find((p) => p.id === productId);
     const variant = product?.variants.find((v) => v.active && v.stock > 0);
     if (product && variant) {
-      this.cart.addToCart(product, variant, 1, true);
+      this.cart.addToCart(product, variant, 1, false);
     }
   }
 
@@ -204,6 +233,12 @@ export class ProductListComponent {
 
   setMinRating(rating: number | undefined): void {
     this.minRating.set(rating);
+    this.page.set(1);
+    this.syncQueryParams();
+  }
+
+  setMinDiscount(discount: number | undefined): void {
+    this.minDiscount.set(discount);
     this.page.set(1);
     this.syncQueryParams();
   }
@@ -230,6 +265,7 @@ export class ProductListComponent {
     this.selectedBrands.set([]);
     this.maxPrice.set(undefined);
     this.minRating.set(undefined);
+    this.minDiscount.set(undefined);
     this.inStockOnly.set(false);
     this.sort.set('relevance');
     this.page.set(1);
@@ -244,6 +280,7 @@ export class ProductListComponent {
         brands: this.selectedBrands().length ? this.selectedBrands().join(',') : null,
         maxPrice: this.maxPrice() ?? null,
         minRating: this.minRating() ?? null,
+        minDiscount: this.minDiscount() ?? null,
         inStock: this.inStockOnly() ? 'true' : null,
         page: this.page() > 1 ? this.page() : null,
       },

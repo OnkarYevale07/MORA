@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/services/auth.service';
 import { OrderService } from '../../../../core/services/order.service';
@@ -13,9 +13,13 @@ import { InrCurrencyPipe } from '../../../../shared/pipes/inr-currency.pipe';
   imports: [RouterLink, DatePipe, EmptyStateComponent, StatusBadgeComponent, InrCurrencyPipe],
   templateUrl: './account-orders.component.html',
 })
-export class AccountOrdersComponent {
+export class AccountOrdersComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly orderService = inject(OrderService);
+
+  ngOnInit(): void {
+    this.orderService.loadOrders();
+  }
 
   readonly orders = computed(() => {
     const uid = this.auth.currentUser()?.id ?? 'cust-1';

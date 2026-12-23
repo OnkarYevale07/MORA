@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, OnInit, computed, inject } from '@angular/core';
 import { AuthService } from '../../../../core/services/auth.service';
 import { OrderService } from '../../../../core/services/order.service';
 import { EmptyStateComponent } from '../../../../shared/components/empty-state/empty-state.component';
@@ -12,9 +12,13 @@ import { InrCurrencyPipe } from '../../../../shared/pipes/inr-currency.pipe';
   imports: [DatePipe, EmptyStateComponent, StatusBadgeComponent, InrCurrencyPipe],
   templateUrl: './account-returns.component.html',
 })
-export class AccountReturnsComponent {
+export class AccountReturnsComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly orderService = inject(OrderService);
+
+  ngOnInit(): void {
+    this.orderService.loadReturns();
+  }
 
   readonly returns = computed(() => {
     const uid = this.auth.currentUser()?.id ?? 'cust-1';

@@ -47,6 +47,7 @@ public sealed class GetProductsQueryHandler(
             .ApplyFilter(request.MinPrice is > 0, p => p.Price >= request.MinPrice!.Value)
             .ApplyFilter(request.MaxPrice is > 0, p => p.Price <= request.MaxPrice!.Value)
             .ApplyFilter(request.MinRating is > 0, p => p.Rating >= request.MinRating!.Value)
+            .ApplyFilter(request.MinDiscount is > 0, p => p.DiscountPercent >= request.MinDiscount!.Value)
             .ApplyFilter(request.InStockOnly, p => p.Stock > 0 && p.Variants.Any(v => v.Active && v.Stock > 0));
     }
 

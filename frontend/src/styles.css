@@ -22,7 +22,7 @@
   body {
     background-color: var(--color-canvas);
     color: #18181b;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   html.dark body {
@@ -115,4 +115,11 @@ html.dark .hover\:bg-zinc-100:hover {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.admin-outlet-shell > router-outlet + * {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0%;
+  min-height: 0;
 }

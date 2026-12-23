@@ -1,18 +1,39 @@
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { MOCK_COUPONS } from '../data/mock-orders.data';
-import { CartItem, CartSummary, Coupon } from '../models/cart.model';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
+import { Observable, catchError, map, of, tap } from 'rxjs';
+import { CartItem, CartSummary, Coupon, DiscountType } from '../models/cart.model';
 import { Product, ProductVariant } from '../models/catalog.model';
+import { AuthService } from './auth.service';
 import { ToastService } from './toast.service';
 
-const CART_STORAGE_KEY = 'mora_cart';
 const FREE_SHIPPING_THRESHOLD = 1999;
 const STANDARD_SHIPPING_FEE = 99;
 
+interface CartApiResponse {
+  items: CartItem[];
+  summary: CartSummary;
+}
+
+interface CouponValidationResponse {
+  valid: boolean;
+  message: string;
+  code?: string;
+  discountAmount: number;
+  discountType?: DiscountType;
+  value?: number;
+  minOrderAmount?: number;
+  maxDiscountAmount?: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CartService {
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
+  private readonly router = inject(Router);
 
-  private readonly _items = signal<CartItem[]>(this.loadCart());
+  private readonly _items = signal<CartItem[]>([]);
   private readonly _appliedCoupon = signal<Coupon | null>(null);
   private readonly _drawerOpen = signal(false);
 
@@ -31,7 +52,7 @@ export class CartService {
 
     let couponDiscount = 0;
     const coupon = this._appliedCoupon();
-    if (coupon && subtotal >= coupon.minOrderAmount) {
+    if (coupon && items.length > 0 && subtotal >= coupon.minOrderAmount) {
       if (coupon.discountType === 'percentage') {
         couponDiscount = Math.round((subtotal * coupon.value) / 100);
         if (coupon.maxDiscountAmount) {
@@ -48,7 +69,6 @@ export class CartService {
         ? 0
         : STANDARD_SHIPPING_FEE;
 
-    // GST is inclusive in listed prices; show estimated included tax breakdown
     const taxAmount = items.reduce((sum, i) => {
       const lineTotal = i.unitPrice * i.quantity;
       const tax = lineTotal - lineTotal / (1 + i.taxRatePercent / 100);
@@ -71,7 +91,30 @@ export class CartService {
     };
   });
 
+  constructor() {
+    effect(() => {
+      if (this.auth.isAuthenticated()) {
+        this.loadServerCart();
+      } else {
+        this._items.set([]);
+        this._appliedCoupon.set(null);
+        this.persistCart();
+      }
+    });
+  }
+
+  loadServerCart(): void {
+    const code = this._appliedCoupon()?.code;
+    const params = code ? new HttpParams().set('couponCode', code) : undefined;
+    this.http.get<CartApiResponse>('/api/v1/cart', { params }).subscribe({
+      next: (res) => this.applyServerCart(res),
+    });
+  }
+
   openDrawer(): void {
+    if (!this.auth.isAuthenticated()) {
+      return;
+    }
     this._drawerOpen.set(true);
   }
 
@@ -79,49 +122,32 @@ export class CartService {
     this._drawerOpen.set(false);
   }
 
-  addToCart(product: Product, variant: ProductVariant, quantity = 1, openDrawer = true): void {
+  addToCart(product: Product, variant: ProductVariant, quantity = 1, openDrawer = false): boolean {
+    if (!this.auth.isAuthenticated()) {
+      this.toast.info('Sign in required', 'Please sign in to add items to your bag.');
+      this.router.navigate(['/auth/login']);
+      return false;
+    }
+
     if (variant.stock <= 0) {
       this.toast.error('Out of stock', `${product.name} (${variant.name}) is currently unavailable.`);
-      return;
+      return false;
     }
 
-    const existing = this._items().find(
-      (i) => i.productId === product.id && i.variantId === variant.id
-    );
-
-    if (existing) {
-      const nextQty = Math.min(existing.quantity + quantity, variant.stock);
-      if (nextQty === existing.quantity) {
-        this.toast.warning('Stock limit reached', `Only ${variant.stock} units available.`);
-        return;
-      }
-      this._items.update((list) =>
-        list.map((i) => (i.id === existing.id ? { ...i, quantity: nextQty } : i))
-      );
-    } else {
-      const newItem: CartItem = {
-        id: `${product.id}_${variant.id}`,
-        productId: product.id,
-        variantId: variant.id,
-        sku: variant.sku,
-        name: product.name,
-        brandName: product.brandName,
-        variantLabel: variant.name,
-        imageUrl: product.images[0] ?? '',
-        unitPrice: variant.price,
-        originalPrice: variant.originalPrice,
-        quantity: Math.min(quantity, variant.stock),
-        maxStock: variant.stock,
-        taxRatePercent: product.taxRatePercent,
-      };
-      this._items.update((list) => [...list, newItem]);
-    }
-
-    this.persistCart();
-    this.toast.success('Added to bag', `${product.name} (${variant.name})`);
-    if (openDrawer) {
-      this._drawerOpen.set(true);
-    }
+    this.http
+      .post<CartApiResponse>('/api/v1/cart/items', {
+        productId: Number(product.id),
+        variantId: Number(variant.id),
+        quantity,
+      })
+      .subscribe({
+        next: (res) => {
+          this.applyServerCart(res);
+          this.toast.success('Added to bag', `${product.name} (${variant.name})`);
+          if (openDrawer) this._drawerOpen.set(true);
+        },
+      });
+    return true;
   }
 
   updateQuantity(itemId: string, quantity: number): void {
@@ -129,6 +155,14 @@ export class CartService {
       this.removeItem(itemId);
       return;
     }
+
+    if (this.auth.isAuthenticated() && Number(itemId) > 0) {
+      this.http.put<CartApiResponse>(`/api/v1/cart/items/${itemId}`, { quantity }).subscribe({
+        next: (res) => this.applyServerCart(res),
+      });
+      return;
+    }
+
     this._items.update((list) =>
       list.map((i) =>
         i.id === itemId ? { ...i, quantity: Math.min(quantity, i.maxStock) } : i
@@ -138,38 +172,73 @@ export class CartService {
   }
 
   removeItem(itemId: string): void {
+    if (this.auth.isAuthenticated() && Number(itemId) > 0) {
+      this.http.delete<CartApiResponse>(`/api/v1/cart/items/${itemId}`).subscribe({
+        next: (res) => {
+          this.applyServerCart(res);
+          this.toast.info('Removed from bag');
+        },
+      });
+      return;
+    }
+
     this._items.update((list) => list.filter((i) => i.id !== itemId));
     this.persistCart();
     this.toast.info('Removed from bag');
   }
 
   clearCart(): void {
+    if (this.auth.isAuthenticated()) {
+      this.http.delete('/api/v1/cart').subscribe();
+    }
     this._items.set([]);
     this._appliedCoupon.set(null);
     this.persistCart();
   }
 
-  applyCoupon(rawCode: string, availableCoupons: Coupon[] = MOCK_COUPONS): { ok: boolean; message: string } {
+  applyCouponAsync(
+    rawCode: string,
+    availableCoupons: Coupon[] = []
+  ): Observable<{ ok: boolean; message: string }> {
     const code = rawCode.trim().toUpperCase();
     if (!code) {
-      return { ok: false, message: 'Please enter a coupon code.' };
+      return of({ ok: false, message: 'Please enter a coupon code.' });
     }
-    const coupon = availableCoupons.find((c) => c.code.toUpperCase() === code);
-    if (!coupon) {
-      return { ok: false, message: `Coupon "${code}" was not found.` };
-    }
-    if (!coupon.active || new Date(coupon.validUntil) < new Date()) {
-      return { ok: false, message: `Coupon "${code}" has expired or is inactive.` };
-    }
-    if (this.summary().subtotal < coupon.minOrderAmount) {
-      return {
-        ok: false,
-        message: `Minimum order of ₹${coupon.minOrderAmount.toLocaleString('en-IN')} required for ${code}.`,
-      };
-    }
-    this._appliedCoupon.set(coupon);
-    this.toast.success('Coupon applied', `${coupon.code}: ${coupon.description}`);
-    return { ok: true, message: `Applied ${coupon.code}` };
+
+    return this.http
+      .post<CouponValidationResponse>('/api/v1/cart/validate-coupon', {
+        code,
+        subtotal: this.summary().subtotal,
+      })
+      .pipe(
+        map((res) => {
+          if (!res.valid) {
+            this.toast.error('Coupon invalid', res.message);
+            return { ok: false, message: res.message };
+          }
+
+          const matched = availableCoupons.find((c) => c.code.toUpperCase() === code);
+          this._appliedCoupon.set(
+            matched ?? {
+              id: 'applied',
+              code: res.code ?? code,
+              description: res.message,
+              discountType: res.discountType ?? 'fixed',
+              value: res.value ?? res.discountAmount,
+              minOrderAmount: res.minOrderAmount ?? 0,
+              maxDiscountAmount: res.maxDiscountAmount,
+              validFrom: new Date().toISOString(),
+              validUntil: new Date(Date.now() + 86400000).toISOString(),
+              usageLimit: 1,
+              usedCount: 0,
+              active: true,
+            }
+          );
+          this.toast.success('Coupon applied', res.message);
+          return { ok: true, message: res.message };
+        }),
+        catchError(() => of({ ok: false, message: 'Could not validate coupon. Please try again.' }))
+      );
   }
 
   removeCoupon(): void {
@@ -177,20 +246,17 @@ export class CartService {
     this.toast.info('Coupon removed');
   }
 
-  private loadCart(): CartItem[] {
-    try {
-      const raw = localStorage.getItem(CART_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
+  private applyServerCart(res: CartApiResponse): void {
+    const normalized = res.items.map((i) => ({
+      ...i,
+      id: String(i.id),
+      productId: String(i.productId),
+      variantId: String(i.variantId),
+    }));
+    this._items.set(normalized);
   }
 
   private persistCart(): void {
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(this._items()));
-    } catch {
-      // Ignore storage errors
-    }
+    // Cart is persisted server-side; no client web storage used.
   }
 }

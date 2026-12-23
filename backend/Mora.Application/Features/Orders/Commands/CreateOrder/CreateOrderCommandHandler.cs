@@ -20,8 +20,10 @@ public sealed class CreateOrderCommandHandler(
 
     public async Task<OrderResponse> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
-        var userId = currentUser.UserId ?? throw new UnauthorizedException();
-        var user = await db.Users.GetByIdAsync(userId, cancellationToken);
+        return await db.ExecuteInTransactionAsync(async ct =>
+        {
+            var userId = currentUser.UserId ?? throw new UnauthorizedException();
+            var user = await db.Users.GetByIdAsync(userId, ct);
 
         if (!EnumContractMapper.TryParseSnakeEnum<DeliveryMethod>(request.DeliveryMethod, out var deliveryMethod))
             deliveryMethod = DeliveryMethod.Standard;
@@ -158,13 +160,22 @@ public sealed class CreateOrderCommandHandler(
 
         if (request.ClearCart)
         {
-            var cartItems = await db.CartItems.Where(c => c.UserId == userId).ToListAsync(cancellationToken);
+            var cartItems = await db.CartItems.Where(c => c.UserId == userId).ToListAsync(ct);
             db.CartItems.RemoveRange(cartItems);
         }
 
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new BusinessRuleException("Inventory or coupon availability changed while placing your order. Please try again.");
+        }
+
         logger.LogInformation("Order {OrderNumber} placed by {UserId} for ₹{Total}", order.OrderNumber, user.Id, order.Total);
 
         return order.ToResponse();
+        }, cancellationToken);
     }
 }

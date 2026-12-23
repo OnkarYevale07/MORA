@@ -15,6 +15,10 @@ export class AdminReviewsComponent {
   readonly catalog = inject(CatalogService);
   private readonly toast = inject(ToastService);
 
+  constructor() {
+    this.catalog.ensureAllReviewsLoaded();
+  }
+
   setStatus(id: string, status: 'published' | 'hidden'): void {
     this.catalog.updateReviewStatus(id, status);
     this.toast.success('Review updated', `Status set to ${status}`);

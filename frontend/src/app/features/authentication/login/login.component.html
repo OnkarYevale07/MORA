@@ -20,20 +20,30 @@
           <label class="block text-xs font-medium text-zinc-700">Password <span class="text-red-600">*</span></label>
           <a routerLink="/auth/forgot-password" class="text-xs text-teal-700 hover:underline">Forgot password?</a>
         </div>
-        <input
-          formControlName="password"
-          type="password"
-          placeholder="Enter your password"
-          class="mt-1 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-teal-700 focus:outline-none"
-        />
+        <div class="relative mt-1">
+          <input
+            formControlName="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            placeholder="Enter your password"
+            class="w-full rounded-md border border-zinc-300 py-2 pl-3 pr-10 text-sm focus:border-teal-700 focus:outline-none"
+          />
+          <button
+            type="button"
+            (click)="showPassword.set(!showPassword())"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            class="absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400 hover:text-zinc-700"
+          >
+            <lucide-icon [img]="showPassword() ? EyeOff : Eye" class="h-4 w-4" />
+          </button>
+        </div>
       </div>
 
       <button
         type="submit"
-        [disabled]="form.invalid"
+        [disabled]="form.invalid || submitting()"
         class="w-full rounded-md bg-teal-700 py-2.5 text-sm font-medium text-white hover:bg-teal-800 disabled:opacity-50 transition-colors"
       >
-        Sign In
+        {{ submitting() ? 'Signing In...' : 'Sign In' }}
       </button>
     </form>
 

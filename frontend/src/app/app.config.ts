@@ -1,5 +1,10 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+} from '@angular/core';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
 import {
@@ -8,6 +13,7 @@ import {
   errorInterceptor,
   loadingInterceptor,
 } from './core/interceptors/api.interceptor';
+import { AuthService } from './core/services/auth.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -20,6 +26,7 @@ export const appConfig: ApplicationConfig = {
         errorInterceptor,
       ])
     ),
+    provideAppInitializer(() => inject(AuthService).restoreSession()),
     provideRouter(
       routes,
       withComponentInputBinding(),

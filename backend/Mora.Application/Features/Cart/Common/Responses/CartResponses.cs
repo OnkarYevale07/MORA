@@ -34,4 +34,8 @@ public sealed record CouponValidationResponse(
     bool Valid,
     string Message,
     string? Code,
-    decimal DiscountAmount);
+    decimal DiscountAmount,
+    string? DiscountType = null,
+    decimal Value = 0,
+    decimal MinOrderAmount = 0,
+    decimal? MaxDiscountAmount = null);

@@ -102,8 +102,21 @@ export class AccountOrderTrackingComponent {
   });
 
   readonly reversedTimeline = computed(() => {
-    const tl = this.order()?.timeline ?? [];
-    return [...tl].reverse();
+    const o = this.order();
+    if (!o) return [];
+    const tl = o.timeline ?? [];
+    if (tl.length > 0) {
+      return [...tl].reverse();
+    }
+    return [
+      {
+        status: o.status,
+        title: `Order ${o.status.replace(/_/g, ' ')}`,
+        description: o.deliveryEstimate || 'Order recorded and awaiting next update.',
+        location: o.shippingAddress?.city ? `${o.shippingAddress.city}, ${o.shippingAddress.state}` : undefined,
+        timestamp: o.createdAt,
+      },
+    ];
   });
 
   getStatusIcon(status: OrderStatus): any {

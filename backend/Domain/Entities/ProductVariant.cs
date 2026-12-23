@@ -19,4 +19,5 @@ public class ProductVariant : BaseEntity
     public int Stock { get; set; }
     public int LowStockThreshold { get; set; } = 5;
     public bool Active { get; set; } = true;
+    public Guid ConcurrencyStamp { get; set; } = Guid.NewGuid();
 }

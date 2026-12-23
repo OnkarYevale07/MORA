@@ -16,4 +16,5 @@ public class Coupon : BaseEntity
     public int UsageLimit { get; set; }
     public int UsedCount { get; set; }
     public bool Active { get; set; } = true;
+    public Guid ConcurrencyStamp { get; set; } = Guid.NewGuid();
 }

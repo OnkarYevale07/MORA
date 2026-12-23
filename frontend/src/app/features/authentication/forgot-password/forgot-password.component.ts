@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/services/auth.service';
 import { ToastService } from '../../../core/services/toast.service';
 
 @Component({
@@ -11,6 +12,7 @@ import { ToastService } from '../../../core/services/toast.service';
 })
 export class ForgotPasswordComponent {
   private readonly fb = inject(FormBuilder);
+  private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   readonly sent = signal(false);
 
@@ -20,7 +22,11 @@ export class ForgotPasswordComponent {
 
   submit(): void {
     if (this.form.invalid) return;
-    this.sent.set(true);
-    this.toast.info('Reset instructions simulated');
+    this.auth.forgotPassword(this.form.value.email!).subscribe({
+      next: (res) => {
+        this.sent.set(true);
+        this.toast.info('Reset request sent', res.message);
+      },
+    });
   }
 }

@@ -23,7 +23,8 @@
     "postcss": "^8.5.35",
     "rxjs": "~7.8.0",
     "tailwindcss": "^4.3.5",
-    "tslib": "^2.3.0"
+    "tslib": "^2.3.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@angular/build": "^22.3.0",

@@ -88,6 +88,7 @@ export interface ProductFilterState {
   minPrice?: number;
   maxPrice?: number;
   minRating?: number;
+  minDiscount?: number;
   inStockOnly?: boolean;
   sort?: ProductSortOption;
   page?: number;

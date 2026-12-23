@@ -14,4 +14,5 @@ public sealed record GetProductsQuery(
     bool IncludeInactive = false,
     string? Sort = "relevance",
     int Page = 1,
-    int PageSize = 12) : IQuery<PagedResult<ProductResponse>>;
+    int PageSize = 12,
+    int? MinDiscount = null) : IQuery<PagedResult<ProductResponse>>;

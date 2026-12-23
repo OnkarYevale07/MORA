@@ -10,7 +10,12 @@ public static class LoginEndpoint
         group.MapPost("/login", async (LoginRequest request, ISender sender, HttpContext http, CancellationToken ct) =>
         {
             var result = await sender.Send(request.ToCommand(), ct);
-            AuthCookieHelper.SetRefreshCookie(http, result.RefreshToken, result.RefreshTokenExpiresAtUtc);
+            AuthCookieHelper.SetAuthCookies(
+                http,
+                result.AccessToken,
+                result.ExpiresAtUtc,
+                result.RefreshToken,
+                result.RefreshTokenExpiresAtUtc);
             return Results.Ok(result.ToAuthResponse());
         })
         .WithSummary("Sign in with email and password")

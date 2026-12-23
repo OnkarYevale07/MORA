@@ -7,6 +7,7 @@ public static class ShippingZoneEndpoints
         app.MapGroup("/api/v1/shipping-zones")
             .WithTags("Shipping")
             .MapGetShippingZonesEndpoint()
+            .MapResolvePincodeEndpoint()
             .MapCreateShippingZoneEndpoint()
             .MapUpdateShippingZoneEndpoint();
 

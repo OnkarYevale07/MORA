@@ -1,4 +1,4 @@
-<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+<div class="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
   <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Shopping Bag</h1>
 
   @if (cart.items().length === 0) {
@@ -13,19 +13,41 @@
   } @else {
     <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12">
       <!-- Cart Items -->
-      <div class="lg:col-span-8">
+      <div class="lg:col-span-8 space-y-4">
+        <!-- Free Shipping Progress Banner -->
+        <div class="rounded-xl border border-zinc-200 bg-white p-4">
+          <div class="flex items-center justify-between text-xs">
+            <span class="flex items-center gap-2 font-medium text-zinc-800">
+              <lucide-icon [img]="Truck" class="h-4 w-4 text-teal-700" />
+              @if (cart.summary().amountToFreeShipping === 0) {
+                <span>You've unlocked <strong class="text-emerald-700">Free Express Delivery</strong>!</span>
+              } @else {
+                <span>Add <strong class="text-teal-700 tabular-nums">{{ cart.summary().amountToFreeShipping | inr }}</strong> more for Free Delivery</span>
+              }
+            </span>
+            <span class="text-[11px] text-zinc-500 tabular-nums">{{ freeShippingProgress() }}%</span>
+          </div>
+          <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
+            <div class="h-full rounded-full bg-teal-700 transition-all duration-300" [style.width.%]="freeShippingProgress()"></div>
+          </div>
+        </div>
+
         <div class="rounded-xl border border-zinc-200 bg-white divide-y divide-zinc-200">
           @for (item of cart.items(); track item.id) {
             <div class="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-              <img
-                [src]="item.imageUrl"
-                [alt]="item.name"
-                class="h-24 w-24 shrink-0 rounded-lg border border-zinc-200 object-cover bg-zinc-100"
-              />
+              <a [routerLink]="['/products', item.productId]" class="shrink-0">
+                <img
+                  [src]="item.imageUrl"
+                  [alt]="item.name"
+                  class="h-24 w-24 rounded-lg border border-zinc-200 object-cover bg-zinc-100"
+                />
+              </a>
 
               <div class="min-w-0 flex-1">
                 <p class="text-xs font-medium text-zinc-500">{{ item.brandName }}</p>
-                <h2 class="text-base font-semibold text-zinc-900">{{ item.name }}</h2>
+                <a [routerLink]="['/products', item.productId]" class="text-base font-semibold text-zinc-900 hover:text-teal-700">
+                  {{ item.name }}
+                </a>
                 <p class="text-xs text-zinc-500 mt-0.5">{{ item.variantLabel }} · SKU: {{ item.sku }}</p>
                 <p class="mt-1.5 text-sm font-medium text-zinc-900 tabular-nums">{{ item.unitPrice | inr }} each</p>
               </div>
@@ -52,10 +74,19 @@
                   </button>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2">
                   <span class="text-base font-semibold text-zinc-900 tabular-nums">
                     {{ item.unitPrice * item.quantity | inr }}
                   </span>
+                  <button
+                    type="button"
+                    (click)="moveToWishlist(item)"
+                    class="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-teal-700"
+                    title="Move to Wishlist"
+                    aria-label="Move to Wishlist"
+                  >
+                    <lucide-icon [img]="Heart" class="h-4 w-4" />
+                  </button>
                   <button
                     type="button"
                     (click)="cart.removeItem(item.id)"
@@ -75,44 +106,6 @@
       <div class="lg:col-span-4">
         <div class="rounded-xl border border-zinc-200 bg-white p-6 space-y-5">
           <h2 class="text-base font-semibold text-zinc-900">Order Summary</h2>
-
-          <!-- Coupon Input -->
-          <div>
-            <label class="block text-xs font-medium text-zinc-700">Promo / Coupon Code</label>
-            <div class="mt-1.5 flex gap-2">
-              <input
-                type="text"
-                [(ngModel)]="couponInput"
-                placeholder="Try MORA10 or WELCOME500"
-                class="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm uppercase placeholder:normal-case focus:border-teal-700 focus:outline-none"
-              />
-              <button
-                type="button"
-                (click)="applyCoupon()"
-                class="rounded-md border border-zinc-300 bg-zinc-50 px-3.5 py-2 text-xs font-medium text-zinc-900 hover:bg-zinc-100"
-              >
-                Apply
-              </button>
-            </div>
-            @if (couponFeedback()) {
-              <p
-                class="mt-1.5 text-xs"
-                [class.text-emerald-700]="couponFeedback()!.ok"
-                [class.text-red-700]="!couponFeedback()!.ok"
-              >
-                {{ couponFeedback()!.message }}
-              </p>
-            }
-            @if (cart.appliedCoupon(); as cpn) {
-              <div class="mt-2 flex items-center justify-between rounded-md bg-teal-50 px-3 py-1.5 text-xs text-teal-800">
-                <span class="inline-flex items-center gap-1.5 font-medium">
-                  <lucide-icon [img]="Tag" class="h-3.5 w-3.5" />
-                  {{ cpn.code }} applied
-                </span>
-                <button type="button" (click)="cart.removeCoupon()" class="underline hover:text-teal-950">Remove</button>
-              </div>
-            }
-          </div>
 
           <!-- Price Breakdown -->
           <dl class="space-y-2.5 border-t border-zinc-200 pt-4 text-sm tabular-nums">

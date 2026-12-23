@@ -19,12 +19,13 @@ public static class GetProductsEndpoint
             string? sort = "relevance",
             int page = 1,
             int pageSize = 12,
+            int? minDiscount = null,
             ISender sender = null!,
             CancellationToken ct = default) =>
         {
             var result = await sender.Send(new GetProductsQuery(
                 query, categorySlug, brandIds?.ToList(), minPrice, maxPrice, minRating,
-                inStockOnly, includeInactive, sort, page, pageSize), ct);
+                inStockOnly, includeInactive, sort, page, pageSize, minDiscount), ct);
             return Results.Ok(result);
         })
         .WithSummary("Search and filter products with pagination")

@@ -1,6 +1,6 @@
 <!-- Interactive Multi-Layout Hero Carousel (Fixed uniform size across all slides) -->
 <section class="border-b border-zinc-200 bg-white">
-  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+  <div class="mx-auto w-full px-4 py-6 sm:px-6 lg:px-8">
     <div class="relative h-[480px] sm:h-[420px] lg:h-[400px] overflow-hidden rounded-xl border border-zinc-200">
       @switch (slideIdx()) {
         <!-- Layout 1: Dark Editorial Split -->
@@ -168,7 +168,7 @@
 
 <!-- Trust Strip -->
 <section class="border-b border-zinc-200 bg-[#FAF9F6]">
-  <div class="mx-auto grid max-w-7xl grid-cols-2 gap-4 px-4 py-5 sm:px-6 lg:grid-cols-4 lg:px-8">
+  <div class="mx-auto grid w-full grid-cols-2 gap-4 px-4 py-5 sm:px-6 lg:grid-cols-4 lg:px-8">
     <div class="flex items-center gap-3">
       <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-zinc-200 bg-white text-teal-700">
         <lucide-icon [img]="Truck" class="h-4 w-4" />
@@ -209,7 +209,7 @@
 </section>
 
 <!-- Shop by Department (Visual Cards with Icon + Photo) -->
-<section class="mx-auto max-w-7xl px-4 pt-10 pb-4 sm:px-6 lg:px-8">
+<section class="mx-auto w-full px-4 pt-10 pb-4 sm:px-6 lg:px-8">
   <div class="flex items-end justify-between gap-4">
     <div>
       <h2 class="text-xl font-bold tracking-tight text-zinc-900">Shop by Department</h2>
@@ -236,7 +236,7 @@
         </div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5">
-            <app-category-icon [name]="cat.icon" iconClass="h-3.5 w-3.5 text-teal-700 shrink-0" />
+            <app-category-icon [name]="cat.icon" [fallbackText]="cat.name + ' ' + cat.slug" iconClass="h-3.5 w-3.5 text-teal-700 shrink-0" />
             <h3 class="truncate text-sm font-semibold text-zinc-900 group-hover:text-teal-700">
               {{ cat.name }}
             </h3>
@@ -249,7 +249,7 @@
 </section>
 
 <!-- Top Deals of the Day -->
-<section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+<section class="mx-auto w-full px-4 py-10 sm:px-6 lg:px-8">
   <div class="flex items-end justify-between gap-4">
     <div class="flex items-center gap-2.5">
       <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
@@ -273,7 +273,7 @@
 </section>
 
 <!-- Best Sellers -->
-<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+<section class="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
   <div class="flex items-end justify-between gap-4">
     <div class="flex items-center gap-2.5">
       <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
@@ -297,7 +297,7 @@
 </section>
 
 <!-- Brand Spotlight Strip -->
-<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+<section class="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
   <div class="rounded-xl border border-zinc-200 bg-white p-6">
     <div class="flex items-center gap-2">
       <lucide-icon [img]="Award" class="h-4 w-4 text-teal-700" />
@@ -319,7 +319,7 @@
 </section>
 
 <!-- New Arrivals -->
-<section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+<section class="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
   <div class="flex items-end justify-between gap-4">
     <div>
       <h2 class="text-xl font-bold tracking-tight text-zinc-900">New Arrivals</h2>

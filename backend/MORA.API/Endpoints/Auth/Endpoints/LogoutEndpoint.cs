@@ -11,7 +11,7 @@ public static class LogoutEndpoint
         {
             var token = body?.RefreshToken ?? http.Request.Cookies[AuthCookieHelper.RefreshCookieName];
             await sender.Send(new LogoutCommand(token), ct);
-            http.Response.Cookies.Delete(AuthCookieHelper.RefreshCookieName);
+            AuthCookieHelper.ClearAuthCookies(http);
             return Results.NoContent();
         })
         .WithSummary("Sign out and revoke refresh token")

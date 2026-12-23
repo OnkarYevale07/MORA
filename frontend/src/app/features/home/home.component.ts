@@ -29,6 +29,10 @@ export class HomeComponent {
   readonly catalog = inject(CatalogService);
   private readonly adminConfig = inject(AdminConfigService);
 
+  constructor() {
+    this.catalog.ensureCatalogLoaded(false);
+  }
+
   readonly slideIdx = signal(0);
 
   readonly slides = computed(() => [

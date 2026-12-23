@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   LucideAngularModule,
@@ -30,9 +30,15 @@ import { InrCurrencyPipe } from '../../../../shared/pipes/inr-currency.pipe';
   ],
   templateUrl: './admin-dashboard.component.html',
 })
-export class AdminDashboardComponent {
+export class AdminDashboardComponent implements OnInit {
   readonly catalog = inject(CatalogService);
   readonly orderService = inject(OrderService);
+
+  ngOnInit(): void {
+    this.catalog.ensureProductsLoaded(true);
+    this.orderService.loadOrders(true);
+    this.orderService.loadReturns(true);
+  }
 
   readonly range = signal<'7d' | '30d' | '90d'>('30d');
 

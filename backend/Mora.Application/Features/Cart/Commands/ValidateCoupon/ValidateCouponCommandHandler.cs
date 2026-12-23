@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Mora.Application.Common.Interfaces;
+using Mora.Application.Common.Models;
 using Mora.Domain.Enums;
 
 namespace Mora.Application.Features.CartAndWishlist;
@@ -32,6 +33,14 @@ public sealed class ValidateCouponCommandHandler(IApplicationDbContext db)
         if (coupon.MaxDiscountAmount.HasValue)
             discount = Math.Min(discount, coupon.MaxDiscountAmount.Value);
 
-        return new CouponValidationResponse(true, $"Applied {coupon.Code}", coupon.Code, discount);
+        return new CouponValidationResponse(
+            true,
+            $"Applied {coupon.Code}",
+            coupon.Code,
+            discount,
+            coupon.DiscountType.ToApiString(),
+            coupon.Value,
+            coupon.MinOrderAmount,
+            coupon.MaxDiscountAmount);
     }
 }

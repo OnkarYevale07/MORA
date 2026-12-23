@@ -61,16 +61,146 @@
       </div>
     </div>
 
-    @if (o.status === 'delivered') {
+    @if (existingReturn(); as ret) {
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50/50 p-4 text-xs">
+        <div class="flex items-center gap-2.5">
+          <lucide-icon [img]="RotateCcw" class="h-4 w-4 text-teal-700 shrink-0" />
+          <div>
+            <p class="font-semibold text-zinc-900">
+              Return Request Submitted ({{ ret.returnNumber }})
+            </p>
+            <p class="text-zinc-600">Reason: {{ ret.reason }}</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <app-status-badge [status]="ret.status" />
+          <a
+            routerLink="/account/returns"
+            class="inline-flex items-center rounded-md border border-teal-700/30 bg-white px-3 py-1.5 font-medium text-teal-800 hover:bg-teal-50 transition-colors"
+          >
+            View Return Status →
+          </a>
+        </div>
+      </div>
+    } @else if (o.status === 'delivered') {
       <div class="flex justify-end">
         <button
           type="button"
-          (click)="requestReturn(o.orderNumber, o.items[0].name, o.items[0].sku, o.items[0].lineTotal, o.customerId, o.customerName)"
-          class="rounded-md border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-800 hover:bg-zinc-50"
+          (click)="openReturnModal(o.items)"
+          class="inline-flex items-center gap-1.5 rounded-md border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-800 hover:border-zinc-400 hover:bg-zinc-50 transition-colors cursor-pointer"
         >
+          <lucide-icon [img]="RotateCcw" class="h-3.5 w-3.5 text-teal-700" />
           Request 14-Day Return
         </button>
       </div>
     }
   </div>
+
+  <!-- Return Request Modal -->
+  @if (returnModalOpen()) {
+    <div
+      class="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/50 p-4 backdrop-blur-xs"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Request Return"
+      (click)="closeReturnModal()"
+    >
+      <div
+        class="w-full max-w-lg overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-xl"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="flex items-center justify-between border-b border-zinc-200 px-6 py-4">
+          <div>
+            <h3 class="text-base font-bold text-zinc-900">Request 14-Day Return</h3>
+            <p class="text-xs text-zinc-500">Order {{ o.orderNumber }}</p>
+          </div>
+          <button
+            type="button"
+            (click)="closeReturnModal()"
+            aria-label="Close modal"
+            class="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+          >
+            <lucide-icon [img]="X" class="h-4 w-4" />
+          </button>
+        </div>
+
+        <div class="space-y-4 px-6 py-5 text-xs">
+          @if (o.items.length > 1) {
+            <div>
+              <label class="block font-medium text-zinc-700">Select Item to Return <span class="text-red-600">*</span></label>
+              <select
+                [(ngModel)]="selectedSku"
+                class="mt-1.5 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-teal-700 focus:outline-none"
+              >
+                @for (item of o.items; track item.sku) {
+                  <option [value]="item.sku">{{ item.name }} ({{ item.variantLabel }}) — {{ item.lineTotal | inr }}</option>
+                }
+              </select>
+            </div>
+          } @else if (o.items[0]; as item) {
+            <div class="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 p-3">
+              <img [src]="item.imageUrl" [alt]="item.name" class="h-12 w-12 rounded border border-zinc-200 object-cover" />
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium text-zinc-900">{{ item.name }}</p>
+                <p class="text-zinc-500">{{ item.variantLabel }} · Refund: {{ item.lineTotal | inr }}</p>
+              </div>
+            </div>
+          }
+
+          <div>
+            <label class="block font-medium text-zinc-700">Reason for Return <span class="text-red-600">*</span></label>
+            <select
+              [(ngModel)]="selectedReason"
+              class="mt-1.5 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-teal-700 focus:outline-none"
+            >
+              <option value="" disabled>Select a reason...</option>
+              @for (reason of returnReasons; track reason) {
+                <option [value]="reason">{{ reason }}</option>
+              }
+            </select>
+          </div>
+
+          @if (selectedReason === 'Other') {
+            <div>
+              <label class="block font-medium text-zinc-700">Specify Exact Reason <span class="text-red-600">*</span></label>
+              <textarea
+                [(ngModel)]="customReason"
+                rows="3"
+                placeholder="Please describe the exact reason for returning this item..."
+                class="mt-1.5 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-teal-700 focus:outline-none"
+              ></textarea>
+            </div>
+          }
+
+          <div>
+            <label class="block font-medium text-zinc-700">Additional Comments (Optional)</label>
+            <textarea
+              [(ngModel)]="additionalNotes"
+              rows="2"
+              placeholder="Any pickup instructions or extra details..."
+              class="mt-1.5 w-full rounded-md border border-zinc-300 px-3 py-2 text-sm text-zinc-900 focus:border-teal-700 focus:outline-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 border-t border-zinc-200 bg-zinc-50 px-6 py-3.5">
+          <button
+            type="button"
+            (click)="closeReturnModal()"
+            class="rounded-md border border-zinc-300 bg-white px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            [disabled]="!isReturnFormValid() || submittingReturn()"
+            (click)="submitReturn()"
+            class="rounded-md bg-teal-700 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{ submittingReturn() ? 'Submitting...' : 'Submit Return Request' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
 }

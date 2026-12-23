@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { LucideAngularModule, Download, FileSpreadsheet, FileText, X } from 'lucide-angular';
 import { CatalogService } from '../../../../core/services/catalog.service';
 import { OrderService } from '../../../../core/services/order.service';
@@ -13,10 +13,15 @@ type ExportFormat = 'csv' | 'excel';
   imports: [LucideAngularModule],
   templateUrl: './admin-reports.component.html',
 })
-export class AdminReportsComponent {
+export class AdminReportsComponent implements OnInit {
   private readonly orderService = inject(OrderService);
   private readonly catalog = inject(CatalogService);
   private readonly toast = inject(ToastService);
+
+  ngOnInit(): void {
+    this.catalog.ensureProductsLoaded(true);
+    this.orderService.loadOrders(true);
+  }
 
   readonly pendingReport = signal<ReportKind | null>(null);
 

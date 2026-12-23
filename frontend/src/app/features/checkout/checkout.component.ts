@@ -1,11 +1,13 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { LucideAngularModule, Lock, CheckCircle2 } from 'lucide-angular';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { LucideAngularModule, Lock, CheckCircle2, Tag } from 'lucide-angular';
 import { Address, PaymentMethod } from '../../core/models/order.model';
+import { AdminConfigService } from '../../core/services/admin-config.service';
 import { AuthService } from '../../core/services/auth.service';
 import { CartService } from '../../core/services/cart.service';
 import { OrderService } from '../../core/services/order.service';
+import { PolicyModalService } from '../../core/services/policy-modal.service';
 import { ToastService } from '../../core/services/toast.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { InrCurrencyPipe } from '../../shared/pipes/inr-currency.pipe';
@@ -13,12 +15,14 @@ import { InrCurrencyPipe } from '../../shared/pipes/inr-currency.pipe';
 @Component({
   selector: 'app-checkout',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, LucideAngularModule, EmptyStateComponent, InrCurrencyPipe],
+  imports: [FormsModule, ReactiveFormsModule, LucideAngularModule, EmptyStateComponent, InrCurrencyPipe],
   templateUrl: './checkout.component.html',
 })
 export class CheckoutComponent {
   readonly cart = inject(CartService);
   readonly auth = inject(AuthService);
+  readonly policyModal = inject(PolicyModalService);
+  private readonly adminConfig = inject(AdminConfigService);
   private readonly orderService = inject(OrderService);
   private readonly toast = inject(ToastService);
   private readonly fb = inject(FormBuilder);
@@ -26,6 +30,10 @@ export class CheckoutComponent {
 
   readonly Lock = Lock;
   readonly CheckCircle2 = CheckCircle2;
+  readonly Tag = Tag;
+
+  couponInput = '';
+  readonly couponFeedback = signal<{ ok: boolean; message: string } | null>(null);
 
   readonly useNewAddress = signal(this.auth.addresses().length === 0);
   readonly selectedAddressId = signal<string | null>(
@@ -62,6 +70,18 @@ export class CheckoutComponent {
     this.useNewAddress.update((v) => !v);
   }
 
+  applyCoupon(): void {
+    this.cart.applyCouponAsync(this.couponInput, this.adminConfig.coupons()).subscribe((res) => {
+      this.couponFeedback.set(res);
+    });
+  }
+
+  removeCoupon(): void {
+    this.cart.removeCoupon();
+    this.couponFeedback.set(null);
+    this.couponInput = '';
+  }
+
   placeOrder(): void {
     if (!this.checkoutForm.value.acceptTerms) {
       this.toast.error('Please accept the Terms & Conditions to continue.');
@@ -96,20 +116,27 @@ export class CheckoutComponent {
 
     this.submitting.set(true);
     const user = this.auth.currentUser();
-    const order = this.orderService.createOrder({
-      customerId: user?.id ?? 'guest',
-      customerName: shippingAddress.fullName,
-      customerEmail: this.checkoutForm.value.email || user?.email || 'guest@example.com',
-      items: this.cart.items(),
-      summary: this.cart.summary(),
-      shippingAddress,
-      deliveryMethod: (this.checkoutForm.value.deliveryMethod as 'standard' | 'express') ?? 'standard',
-      paymentMethod: (this.checkoutForm.value.paymentMethod as PaymentMethod) ?? 'upi',
-      couponCode: this.cart.appliedCoupon()?.code,
-    });
-
-    this.cart.clearCart();
-    this.submitting.set(false);
-    this.router.navigate(['/order-confirmation', order.orderNumber]);
+    this.orderService
+      .createOrderAsync({
+        customerId: user?.id ?? 'guest',
+        customerName: shippingAddress.fullName,
+        customerEmail: this.checkoutForm.value.email || user?.email || 'guest@example.com',
+        items: this.cart.items(),
+        summary: this.cart.summary(),
+        shippingAddress,
+        deliveryMethod: (this.checkoutForm.value.deliveryMethod as 'standard' | 'express') ?? 'standard',
+        paymentMethod: (this.checkoutForm.value.paymentMethod as PaymentMethod) ?? 'upi',
+        couponCode: this.cart.appliedCoupon()?.code,
+      })
+      .subscribe({
+        next: (order) => {
+          this.cart.clearCart();
+          this.submitting.set(false);
+          this.router.navigate(['/order-confirmation', order.orderNumber]);
+        },
+        error: () => {
+          this.submitting.set(false);
+        },
+      });
   }
 }

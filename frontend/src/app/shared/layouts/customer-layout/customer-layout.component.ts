@@ -1,6 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import {
   LucideAngularModule,
   Search,
@@ -21,14 +24,17 @@ import {
   Moon,
   LogOut,
 } from 'lucide-angular';
+import { Product } from '../../../core/models/catalog.model';
 import { AdminConfigService } from '../../../core/services/admin-config.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { CartService } from '../../../core/services/cart.service';
 import { CatalogService } from '../../../core/services/catalog.service';
+import { PolicyModalService } from '../../../core/services/policy-modal.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { WishlistService } from '../../../core/services/wishlist.service';
 import { CategoryIconComponent } from '../../components/category-icon/category-icon.component';
+import { PolicyModalComponent } from '../../components/policy-modal/policy-modal.component';
 import { InrCurrencyPipe } from '../../pipes/inr-currency.pipe';
 import { CartDrawerComponent } from '../cart-drawer/cart-drawer.component';
 
@@ -44,6 +50,7 @@ import { CartDrawerComponent } from '../cart-drawer/cart-drawer.component';
     InrCurrencyPipe,
     CartDrawerComponent,
     CategoryIconComponent,
+    PolicyModalComponent,
   ],
   templateUrl: './customer-layout.component.html',
 })
@@ -53,25 +60,64 @@ export class CustomerLayoutComponent {
   readonly wishlist = inject(WishlistService);
   readonly auth = inject(AuthService);
   readonly adminConfig = inject(AdminConfigService);
+  readonly policyModal = inject(PolicyModalService);
   readonly theme = inject(ThemeService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly http = inject(HttpClient);
 
   readonly mobileMenuOpen = signal(false);
   readonly announcementDismissed = signal(false);
   readonly searchDropdownOpen = signal(false);
   readonly pinPopoverOpen = signal(false);
   readonly accountMenuOpen = signal(false);
+  readonly moreCategoriesOpen = signal(false);
   readonly deliveryPin = signal('560038');
   readonly deliveryCity = signal('Bengaluru');
+  readonly isAuthRoute = signal(this.router.url.startsWith('/auth'));
+
+  readonly visibleNavCategories = computed(() => this.catalog.categories().slice(0, 7));
+  readonly overflowNavCategories = computed(() => this.catalog.categories().slice(7));
+
+  constructor() {
+    this.catalog.ensureCategoriesLoaded();
+
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        takeUntilDestroyed()
+      )
+      .subscribe((e) => {
+        this.isAuthRoute.set(e.urlAfterRedirects.startsWith('/auth'));
+      });
+
+    effect((onCleanup) => {
+      const q = this.searchQuerySignal().trim();
+      if (!q) {
+        this.searchSuggestions.set([]);
+        return;
+      }
+
+      let sub: { unsubscribe(): void } | undefined;
+      const timer = setTimeout(() => {
+        sub = this.catalog.fetchSuggestions(q, 5).subscribe({
+          next: (items) => this.searchSuggestions.set(items),
+          error: () => this.searchSuggestions.set([]),
+        });
+      }, 200);
+
+      onCleanup(() => {
+        clearTimeout(timer);
+        sub?.unsubscribe();
+      });
+    });
+  }
 
   pinInput = '560038';
   searchTerm = '';
   readonly searchCategory = signal('');
   readonly searchQuerySignal = signal('');
-  readonly searchSuggestions = computed(() =>
-    this.catalog.getSuggestions(this.searchQuerySignal(), 5)
-  );
+  readonly searchSuggestions = signal<Product[]>([]);
 
   readonly Search = Search;
   readonly Heart = Heart;
@@ -97,17 +143,22 @@ export class CustomerLayoutComponent {
       this.toast.error('Invalid PIN code', 'Please enter a 6-digit Indian PIN code.');
       return;
     }
+
     this.deliveryPin.set(clean);
-    const cityMap: Record<string, string> = {
-      '56': 'Bengaluru',
-      '40': 'Mumbai',
-      '11': 'New Delhi',
-      '60': 'Chennai',
-      '50': 'Hyderabad',
-    };
-    this.deliveryCity.set(cityMap[clean.slice(0, 2)] ?? 'India');
     this.pinPopoverOpen.set(false);
-    this.toast.success('Delivery location updated', `${this.deliveryCity()} (${clean})`);
+
+    this.http
+      .get<{ pin: string; city: string; area?: string; state?: string }>(`/api/v1/shipping-zones/pincode/${clean}`)
+      .subscribe({
+        next: (res) => {
+          this.deliveryCity.set(res.city);
+          this.toast.success('Delivery location updated', `${res.city} (${clean})`);
+        },
+        error: () => {
+          this.deliveryCity.set('India');
+          this.toast.info('Delivery PIN updated', `PIN ${clean}`);
+        },
+      });
   }
 
   onSearchInput(): void {
@@ -136,9 +187,21 @@ export class CustomerLayoutComponent {
     this.submitSearch();
   }
 
-  goToProduct(slug: string): void {
+  goToProduct(id: string): void {
     this.searchDropdownOpen.set(false);
-    this.router.navigate(['/products', slug]);
+    this.router.navigate(['/products', id]);
+  }
+
+  openWishlist(): void {
+    if (!this.auth.isAuthenticated()) return;
+    this.mobileMenuOpen.set(false);
+    this.router.navigate(['/wishlist']);
+  }
+
+  openCartPage(): void {
+    if (!this.auth.isAuthenticated()) return;
+    this.mobileMenuOpen.set(false);
+    this.router.navigate(['/cart']);
   }
 
   signOut(): void {

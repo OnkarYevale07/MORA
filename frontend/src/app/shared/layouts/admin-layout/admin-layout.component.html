@@ -66,8 +66,8 @@
     </div>
   </aside>
 
-  <!-- Main Column (Scrolls independently on desktop) -->
-  <div class="flex min-w-0 flex-1 flex-col lg:h-full lg:overflow-y-auto">
+  <!-- Main Column (Inner content scrolls independently on desktop) -->
+  <div class="flex min-w-0 flex-1 flex-col lg:h-full lg:overflow-hidden">
     <!-- Top Bar -->
     <header class="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-zinc-200 bg-white px-4 sm:px-6">
       <div class="flex items-center gap-3">
@@ -122,13 +122,13 @@
       </div>
     </header>
 
-    <main class="relative flex-1 p-4 sm:p-6 lg:p-8">
+    <main class="relative flex-1 min-h-0 flex flex-col overflow-y-auto p-4 sm:p-6 lg:p-8">
       @if (isModuleLoading()) {
         <div class="flex min-h-[55vh] items-center justify-center">
           <app-brand-loader size="md" label="Loading admin module..." />
         </div>
       }
-      <div class="mx-auto max-w-7xl" [class.hidden]="isModuleLoading()">
+      <div class="admin-outlet-shell mx-auto w-full flex-1 min-h-0 flex flex-col" [class.hidden]="isModuleLoading()">
         <router-outlet />
       </div>
     </main>

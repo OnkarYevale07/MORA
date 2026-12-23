@@ -1,4 +1,4 @@
-<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+<div class="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
   <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-5">
     <div>
       <h1 class="text-2xl font-bold tracking-tight text-zinc-900">Checkout</h1>
@@ -139,8 +139,8 @@
             <input type="checkbox" formControlName="acceptTerms" class="mt-0.5 rounded border-zinc-300 text-teal-700" />
             <span>
               I agree to the
-              <a routerLink="/policies/terms" class="text-teal-700 underline">Terms & Conditions</a> and
-              <a routerLink="/policies/returns" class="text-teal-700 underline">14-Day Return Policy</a>.
+              <button type="button" (click)="policyModal.open('terms')" class="text-teal-700 underline hover:text-teal-800">Terms & Conditions</button> and
+              <button type="button" (click)="policyModal.open('returns')" class="text-teal-700 underline hover:text-teal-800">14-Day Return Policy</button>.
             </span>
           </label>
         </section>
@@ -162,6 +162,48 @@
               </li>
             }
           </ul>
+
+          <!-- Promo / Coupon Code (for direct Buy Now & Checkout) -->
+          <div class="border-t border-zinc-200 pt-4">
+            <label class="flex items-center gap-1.5 text-xs font-medium text-zinc-700">
+              <lucide-icon [img]="Tag" class="h-3.5 w-3.5 text-teal-700" />
+              <span>Promo / Coupon Code</span>
+            </label>
+            <div class="mt-1.5 flex gap-2">
+              <input
+                type="text"
+                [(ngModel)]="couponInput"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="Try MORA10 or WELCOME500"
+                class="min-w-0 flex-1 rounded-md border border-zinc-300 px-3 py-1.5 text-xs uppercase placeholder:normal-case focus:border-teal-700 focus:outline-none"
+              />
+              <button
+                type="button"
+                (click)="applyCoupon()"
+                class="rounded-md border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-900 hover:bg-zinc-100"
+              >
+                Apply
+              </button>
+            </div>
+            @if (couponFeedback()) {
+              <p
+                class="mt-1.5 text-xs"
+                [class.text-emerald-700]="couponFeedback()!.ok"
+                [class.text-red-600]="!couponFeedback()!.ok"
+              >
+                {{ couponFeedback()!.message }}
+              </p>
+            }
+            @if (cart.appliedCoupon(); as cpn) {
+              <div class="mt-2 flex items-center justify-between rounded-md bg-teal-50 px-2.5 py-1.5 text-xs text-teal-800">
+                <span class="inline-flex items-center gap-1 font-medium">
+                  <lucide-icon [img]="Tag" class="h-3.5 w-3.5" />
+                  {{ cpn.code }} applied
+                </span>
+                <button type="button" (click)="removeCoupon()" class="text-teal-700 underline">Remove</button>
+              </div>
+            }
+          </div>
 
           <dl class="space-y-2 border-t border-zinc-200 pt-4 text-sm tabular-nums">
             <div class="flex justify-between text-zinc-600">
